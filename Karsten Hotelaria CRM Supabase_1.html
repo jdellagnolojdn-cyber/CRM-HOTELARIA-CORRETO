@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karsten Hotelaria · CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --azul:#0F4C97; --azul-esc:#0A2F5E; --azul-cl:#E6EEF8;
+  --turq:#1FB1A8; --turq-cl:#DDF3F1;
+  --bege:#E7DCCB; --bege-cl:#F6F1E9; --bege-esc:#B9A78C;
+  --grafite:#2E3438; --cinza:#6B7378; --linha:#E4DED3; --branco:#fff;
+  --ok:#1E8E6A; --alerta:#C98A1B; --ruim:#C0503F;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bege-cl);color:var(--grafite);font-size:14px;line-height:1.45}
+h1,h2,h3{margin:0;font-weight:600}
+h1{font-family:'Fraunces',Georgia,serif;font-size:28px;color:var(--azul-esc);letter-spacing:-.01em}
+h2{font-size:16px}
+h3{font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--azul-esc);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.brand svg{flex:none}
+.brand b{font-family:'Fraunces',serif;font-size:19px;font-weight:600;display:block;line-height:1.1}
+.brand small{opacity:.7;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;font-weight:500;cursor:pointer}
+nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav a.on{background:var(--turq);color:#06302d}
+nav a svg{width:18px;height:18px;flex:none}
+.side-foot{margin-top:auto;font-size:11px;opacity:.6;padding:8px}
+main{padding:26px 32px 60px;min-width:0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top p{margin:4px 0 0;color:var(--cinza)}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;background:var(--azul);color:#fff}
+.btn:hover{background:var(--azul-esc)}
+.btn.sec{background:#fff;color:var(--azul);border:1px solid var(--linha)}
+.btn.sec:hover{background:var(--azul-cl)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:var(--r);padding:16px 18px}
+.kpi small{color:var(--cinza);display:block;font-size:12px;margin-bottom:4px}
+.kpi b{font-size:24px;font-family:'Fraunces',serif;font-weight:600;color:var(--azul-esc)}
+.kpi span{display:block;font-size:12px;margin-top:2px}
+.up{color:var(--ok)}.down{color:var(--ruim)}.flat{color:var(--cinza)}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.cols3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card h2{margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--cinza);font-size:12px}
+.chart{position:relative;height:260px}
+.chart.tall{height:320px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza);text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha);font-weight:600;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #F0EBE1;vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--bege-cl)}
+.tbl-wrap{overflow-x:auto}
+.num{text-align:right;white-space:nowrap}
+.sub{color:var(--cinza);font-size:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-azul{background:var(--azul-cl);color:var(--azul)}
+.b-turq{background:var(--turq-cl);color:#0C6F69}
+.b-bege{background:var(--bege);color:#6B5A3E}
+.b-ok{background:#DDF1E8;color:var(--ok)}
+.b-ruim{background:#F6E0DC;color:var(--ruim)}
+.b-alerta{background:#F8ECD2;color:#8A5E0B}
+.b-cinza{background:#ECEEEF;color:var(--cinza)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters input,.filters select,.f input,.f select,.f textarea{border:1px solid var(--linha);border-radius:10px;padding:8px 12px;background:#fff;min-width:0}
+.filters input{flex:1;min-width:220px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--linha);background:#fff;border-radius:99px;padding:5px 13px;cursor:pointer;font-weight:500}
+.chip.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--linha);margin:18px 0 16px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 16px;cursor:pointer;font-weight:600;color:var(--cinza);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--azul);border-bottom-color:var(--turq)}
+.crumb{color:var(--azul);cursor:pointer;font-weight:600;margin-bottom:10px;display:inline-block}
+.head-cli{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;color:var(--cinza)}
+.facts b{color:var(--grafite);display:block;font-weight:600}
+.timeline{display:flex;flex-direction:column;gap:12px}
+.tl{display:grid;grid-template-columns:96px 1fr;gap:14px}
+.tl .d{color:var(--cinza);font-size:12px;padding-top:2px}
+.tl .c{background:#fff;border:1px solid var(--linha);border-left:4px solid var(--turq);border-radius:10px;padding:10px 14px}
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px}
+.col{background:#EFE8DA;border-radius:var(--r);padding:12px;min-height:300px}
+.col h3{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--azul-esc)}
+.kc{background:#fff;border-radius:10px;padding:11px 12px;margin-bottom:10px;border:1px solid var(--linha);cursor:pointer}
+.kc:hover{border-color:var(--turq)}
+.kc select{margin-top:8px;width:100%;border:1px solid var(--linha);border-radius:8px;padding:4px 6px;font-size:12px;background:var(--bege-cl)}
+.insight{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F0EBE1}
+.insight:last-child{border:0}
+.insight i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:700}
+.bar{height:8px;border-radius:5px;background:#EFE8DA;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--turq)}
+.overlay{position:fixed;inset:0;background:rgba(10,47,94,.45);display:none;place-items:center;z-index:50;padding:20px}
+.overlay.on{display:grid}
+.modal{background:#fff;border-radius:18px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.modal h2{font-size:20px;font-family:'Fraunces',serif;color:var(--azul-esc);margin-bottom:14px}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:5px;font-weight:600;font-size:13px}
+.f textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.note{background:var(--turq-cl);border-radius:12px;padding:12px 14px;color:#0C5D58}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:112px}
+.sw div{height:56px;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
+.sw small{display:block;margin-top:5px;color:var(--cinza)}
+.tag-ex{background:#F8ECD2;color:#8A5E0B;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600}
+ul.clean{margin:0;padding-left:18px}
+ul.clean li{margin:4px 0}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}
+  .brand{border:0;padding:0 10px 0 0;margin:0}
+  .side-foot,.brand small{display:none}
+  nav{display:flex;gap:4px}
+  nav a span{display:none}
+  main{padding:18px 14px 50px}
+  .cols2{grid-template-columns:1fr}
+}
+
+.modal.wide{width:min(1040px,100%)}
+.drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed #B7C6DC;background:var(--azul-cl);border-radius:16px;padding:34px 20px;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--turq);background:var(--turq-cl)}
+.rev input{width:100%;border:1px solid transparent;background:transparent;border-radius:6px;padding:6px 6px}
+.rev input:hover{border-color:var(--linha)}
+.rev input:focus{outline:0;border-color:var(--turq);background:#fff}
+.rev input.num{text-align:right}
+.rev tr.bad td{background:#FBE9E6}
+.rev tfoot td{border-bottom:0;padding:6px 10px}
+.ck{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:7px 10px;border-radius:9px;margin-bottom:5px;align-items:start}
+.ck i{font-style:normal;font-weight:700;text-align:center}
+.ck.ok{background:#E8F5EF;color:#17684F}
+.ck.warn{background:#FBF1DC;color:#7A5208}
+.ck.bad{background:#F9E1DC;color:#8A2E20}
+#loader{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:radial-gradient(circle at 30% 20%,#14498a 0%,#0A2F5E 55%,#071f40 100%);color:#fff}
+#loader.on{display:grid}
+.ld-box{width:min(460px,92vw);text-align:center}
+.ld-k{filter:drop-shadow(0 10px 24px rgba(31,177,168,.45));animation:pulse 2.2s ease-in-out infinite}
+.kdraw{stroke-dasharray:90;stroke-dashoffset:90;animation:draw 1.8s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:90}55%,100%{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.ld-brand{font-family:'Fraunces',serif;font-size:26px;margin-top:14px}
+.ld-brand small{font-family:'DM Sans';font-size:11px;letter-spacing:.2em;opacity:.7;margin-left:6px}
+.ld-box h2{font-family:'Fraunces',serif;font-size:22px;margin:22px 0 4px;font-weight:500}
+.ld-file{opacity:.75;font-size:13px;word-break:break-all}
+.ld-bar{height:6px;background:rgba(255,255,255,.15);border-radius:6px;margin:22px 0 18px;overflow:hidden}
+.ld-bar span{display:block;height:100%;background:var(--turq);border-radius:6px;transition:width .5s ease}
+.ld-steps{list-style:none;padding:0;margin:0;text-align:left;display:inline-grid;gap:9px}
+.ld-steps li{display:flex;gap:10px;align-items:center;opacity:.45}
+.ld-steps li i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;flex:none}
+.ld-steps li.now{opacity:1}
+.ld-steps li.now i{border-color:var(--turq);border-top-color:transparent;animation:spin .8s linear infinite}
+.ld-steps li.done{opacity:.9}
+.ld-steps li.done i{background:var(--turq);border-color:var(--turq);color:#06302d}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-foot{opacity:.6;font-size:12px;margin-top:24px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:var(--azul-esc);color:#fff;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;z-index:95;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.ck.info{background:var(--azul-cl);color:var(--azul)}
+.stepper{display:flex;gap:6px;flex-wrap:wrap}
+.stepper .st{flex:1;min-width:110px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#EFE8DA;color:var(--cinza);font-weight:600;font-size:13px}
+.stepper .st i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:12px;flex:none}
+.stepper .st.done{background:var(--turq-cl);color:#0C6F69}
+.stepper .st.done i{background:var(--turq);color:#06302d}
+.stepper .st.now{background:var(--azul);color:#fff}
+.stepper .st.now i{background:#fff;color:var(--azul)}
+.stepper .st.lostb{background:#F6E0DC;color:var(--ruim)}
+.fn{display:grid;gap:6px}
+.fn-row{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center}
+.fn-bar{background:#EFE8DA;border-radius:10px;height:38px;overflow:hidden}
+.fn-bar span{display:flex;align-items:center;padding-left:14px;height:100%;background:linear-gradient(90deg,var(--azul),var(--turq));color:#fff;font-weight:700;border-radius:10px;min-width:44px}
+.fn-conv{display:flex;gap:12px;align-items:center;padding:2px 0 4px 234px;flex-wrap:wrap}
+@media (max-width:700px){.fn-row{grid-template-columns:1fr}.fn-conv{padding-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-label="Símbolo K (provisório)"><rect width="40" height="40" rx="11" fill="#1FB1A8"/><path d="M13 9v22M13 20.5 25.5 9M17.5 17 27 31" stroke="#0A2F5E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <div><b>Karsten</b><small>Hotelaria · CRM</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">Protótipo com dados fictícios.<br>Hoje: 03/12/2026</div>
+  </aside>
+  <main id="view"></main>
+</div>
+<div class="overlay" id="ov"><div class="modal" id="modal"></div></div>
+<div id="loader"></div><div id="toast"></div>
+
+<script>
+/* ============ utilidades ============ */
+const TODAY='2026-12-03';
+const $=s=>document.querySelector(s);
+const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const brlk=v=>v>=1e6?'R$ '+(v/1e6).toFixed(1).replace('.',',')+' mi':v>=1e3?'R$ '+Math.round(v/1e3)+' mil':brl(v);
+const fd=d=>d?d.split('-').reverse().join('/'):'—';
+const dd=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(2026);
+const pick=a=>a[Math.floor(R()*a.length)];
+const ri=(a,b)=>Math.floor(a+R()*(b-a+1));
+const wpick=(pairs)=>{let t=sum(pairs.map(p=>p[1])),x=R()*t;for(const[p,w]of pairs){if((x-=w)<0)return p}return pairs[0][0]};
+
+const sem=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const soDig=s=>String(s||'').replace(/\D/g,'');
+/* ---- CNPJ ---- */
+function cnpjOk(s){
+  const d=soDig(s);if(d.length!==14||/^(\d)\1+$/.test(d))return false;
+  const f=n=>{let p=n-7,t=0;for(let i=0;i<n;i++){t+=+d[i]*p--;if(p<2)p=9}const r=t%11;return r<2?0:11-r};
+  return f(12)===+d[12]&&f(13)===+d[13];
+}
+const fmtCnpj=s=>{const d=soDig(s);return d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):s};
+function gerarCnpj(rnd){
+  const d=[];for(let i=0;i<8;i++)d.push(Math.floor(rnd()*10));d.push(0,0,0,1);
+  const dv=n=>{let p=n-7,t=0;for(let i=0;i<n;i++){t+=d[i]*p--;if(p<2)p=9}const r=t%11;return r<2?0:11-r};
+  d.push(dv(12));d.push(dv(13));return fmtCnpj(d.join(''));
+}
+
+
+/* ============ domínio ============ */
+const ETAPAS=['Prospecção','Contatado','Orçamento enviado','Negociação','Cliente ativo','Perdido'];
+const RESULT_CONTATO=['Atendeu – tem interesse','Atendeu – sem demanda agora','Pediu orçamento','Retornar depois','Não atendeu','Fez pedido','Visita realizada'];
+const CANAIS=['Telefone','WhatsApp','E-mail','Visita','Feira / evento'];
+const STATUS_ORC=['Em aberto','Em negociação','Aprovado','Perdido'];
+const MOTIVOS=['Preço','Prazo de entrega','Optou por concorrente','Sem verba / adiou','Especificação do produto','Fornecedor atual por contrato'];
+const CONCORRENTES=['Döhler','Buddemeyer','Teka','Santista','Altenburg','Appel','Fornecedor local','Importado'];
+const VENDEDORAS=['Ana Souza','Bianca Lima','Carla Reis','Débora Alves'];
+const ORIGENS=['Televendas ativo','Receptivo (site / WhatsApp)','Feira / evento','Indicação','Representante'];
+const PRODUTOS=[['Toalha de banho hotelaria',34,'TB-4570','70x140 cm'],['Toalha de rosto hotelaria',14,'TR-4571','50x80 cm'],['Toalha de piso',11,'TP-4572','48x70 cm'],['Roupão atoalhado',118,'RP-4580','M/G'],['Lençol percal 200 fios',72,'LC-2001','Queen'],['Lençol percal 300 fios',104,'LC-3001','Queen'],['Duvet / edredom',146,'DV-5100','Queen'],['Fronha',16,'FR-2010','50x70 cm'],['Protetor de colchão',58,'PC-6100','Queen'],['Manta / pé de cama',64,'MP-7100','60x240 cm']];
+
+/* [nome, segmento, cidade, uf, quartos, categoria, perfil, fator de tendência] */
+const RAW=[
+['Hotel Vale Verde','Hotel','Blumenau','SC',96,'4★','ativo',1.35],
+['Pousada Recanto das Águas','Pousada','Bombinhas','SC',24,'3★','ativo',1.05],
+['Grand Serra Resort','Resort','Gramado','RS',210,'5★','ativo',1.22],
+['Hotel Porto Imperial','Hotel','Santos','SP',130,'4★','ativo',0.62],
+['Ilha Azul Resort & Spa','Resort','Porto de Galinhas','PE',180,'5★','ativo',1.12],
+['Apart Centro Executivo','Flat / Apart-hotel','Curitiba','PR',88,'3★','ativo',0.78],
+['Hotel Colinas do Sul','Hotel','Florianópolis','SC',72,'4★','ativo',1.02],
+['Pousada Bela Vista','Pousada','Penha','SC',18,'3★','risco',0.5],
+['Rede Costa Dourada','Rede hoteleira','Fortaleza','CE',420,'4★','ativo',1.48],
+['Hotel Campos de Minas','Hotel','Belo Horizonte','MG',110,'4★','risco',0.55],
+['Hospedaria Ipê Amarelo','Pousada','Pirenópolis','GO',16,'3★','ativo',0.92],
+['Hotel Lagoa Serena','Hotel','Joinville','SC',64,'3★','ativo',1.18],
+['Resort Mar de Dentro','Resort','Praia do Forte','BA',240,'5★','ativo',0.85],
+['Hostel Urbano Sul','Hostel','Porto Alegre','RS',40,'2★','ativo',1.08],
+['Hotel Araucária Palace','Hotel','Curitiba','PR',150,'5★','orcamento',1],
+['Pousada Maré Mansa','Pousada','Garopaba','SC',20,'3★','orcamento',1],
+['Hotel Bossa Nova','Hotel','Rio de Janeiro','RJ',170,'4★','orcamento',1],
+['Flat Paulista Prime','Flat / Apart-hotel','São Paulo','SP',120,'4★','orcamento',1],
+['Resort Cachoeiras do Vale','Resort','Bonito','MS',150,'4★','negociacao',1],
+['Hotel Estação Central','Hotel','Campinas','SP',98,'3★','negociacao',1],
+['Hotel Pinheiral','Hotel','Caxias do Sul','RS',70,'3★','contatado',1],
+['Pousada Sol Nascente','Pousada','Natal','RN',22,'3★','contatado',1],
+['Hotel Mirante do Rio','Hotel','Foz do Iguaçu','PR',134,'4★','contatado',1],
+['Rede Horizonte Hotéis','Rede hoteleira','Salvador','BA',310,'4★','contatado',1],
+['Hostel Ponte Velha','Hostel','Ouro Preto','MG',32,'2★','contatado',1],
+['Hotel Jardins do Lago','Hotel','Balneário Camboriú','SC',112,'4★','prospect',1],
+['Pousada Cantinho Verde','Pousada','Urubici','SC',14,'3★','prospect',1],
+['Resort Dunas Brancas','Resort','Jericoacoara','CE',160,'5★','prospect',1],
+['Hotel Nova Era','Hotel','Goiânia','GO',90,'3★','perdido',1],
+['Apart Litoral Norte','Flat / Apart-hotel','Itapema','SC',60,'3★','perdido',1]
+];
+const ETAPA_DE={ativo:'Cliente ativo',risco:'Cliente ativo',orcamento:'Orçamento enviado',negociacao:'Negociação',contatado:'Contatado',prospect:'Prospecção',perdido:'Perdido'};
+const SEG_BASE={'Hotel':26,'Resort':32,'Pousada':30,'Flat / Apart-hotel':22,'Rede hoteleira':24,'Hostel':16};
+const SAZ=[1.15,1.3,0.9,0.8,0.7,0.8,1.2,0.9,1,1.1,1.3,1.4];
+
+const clientes=[],pedidos=[],orcs=[],contatos=[];
+let oid=1000,pid=5000,kid=9000;
+
+function mkOrc(c,status,data){
+  const n=ri(2,4),itens=[];
+  const used=new Set();
+  while(itens.length<n){const p=pick(PRODUTOS);if(used.has(p[0]))continue;used.add(p[0]);
+    const qtd=Math.max(20,Math.round(c.quartos*ri(2,6)/ (p[1]>80?2:1)/10)*10);const un=Math.round(p[1]*ri(92,108))/100;itens.push({cod:p[2],prod:p[0],tam:p[3],qtd,unit:un,total:Math.round(qtd*un*100)/100});}
+  const valor=Math.round(sum(itens.map(i=>i.total)));
+  const o={id:++oid,cliente:c.id,data,valor,itens,status,motivo:'',concorrente:''};
+  if(status==='Perdido'){o.motivo=wpick([[MOTIVOS[0],34],[MOTIVOS[1],14],[MOTIVOS[2],22],[MOTIVOS[3],16],[MOTIVOS[4],6],[MOTIVOS[5],8]]);
+    o.concorrente=(o.motivo==='Optou por concorrente'||o.motivo==='Preço'||o.motivo==='Fornecedor atual por contrato')?wpick([['Döhler',28],['Buddemeyer',24],['Teka',14],['Santista',12],['Altenburg',10],['Appel',6],['Fornecedor local',4],['Importado',2]]):'—'}
+  orcs.push(o);return o;
+}
+function mkContato(c,data,resultado,canal){
+  const obs={
+   'Atendeu – tem interesse':'Comprador demonstrou interesse; solicitou catálogo e tabela de preços.',
+   'Atendeu – sem demanda agora':'Estoque de enxoval abastecido; retomar no próximo ciclo de compras.',
+   'Pediu orçamento':'Enviar orçamento com a quantidade por UH e prazo de entrega.',
+   'Retornar depois':'Comprador em reunião; combinou retorno.',
+   'Não atendeu':'Sem resposta; nova tentativa agendada.',
+   'Fez pedido':'Pedido de reposição confirmado por telefone.'}[resultado];
+  contatos.push({id:++kid,cliente:c.id,data,canal,resultado,obs,proximo:'',proximoData:''});
+}
+
+const R2=rng(99);
+RAW.forEach((r,i)=>{
+  const [nome,seg,cidade,uf,quartos,cat,perfil,fator]=r;
+  const c={id:i+1,nome,seg,cidade,uf,quartos,cat,perfil,fator,etapa:ETAPA_DE[perfil],resp:VENDEDORAS[i%4],origem:pick(ORIGENS),
+    comprador:pick(['Marcos Teixeira','Patrícia Gomes','Rogério Lins','Fernanda Dias','Luciano Prado','Simone Vaz','Henrique Alba','Tatiane Rocha']),
+    cargo:pick(['Compras','Governança','Gerente Geral','Diretoria Operacional']),notas:'',desde:null};
+  c.razao=nome+' Ltda';c.cnpj=gerarCnpj(R2);c.email='compras@'+sem(nome).replace(/[^a-z0-9]+/g,'')+'.com.br';c.telefone='('+pick(['47','48','41','51','11','21'])+') 3'+ri(100,999)+'-'+ri(1000,9999);c.endereco='Rua das Palmeiras, '+ri(10,900)+' - '+cidade+'/'+uf;
+  clientes.push(c);
+  const ativo=perfil==='ativo'||perfil==='risco';
+  if(ativo){
+    c.desde=pick(['2019','2020','2021','2022','2023','2024']);
+    const base=SEG_BASE[seg]*quartos*ri(70,100)/100*9;
+    const lastMonth=perfil==='risco'?6:11;
+    for(let y=2025;y<=2026;y++)for(let m=1;m<=(y===2026?lastMonth:12);m++){
+      if(R()<0.5){
+        const f=y===2026?fator:1;
+        const valor=Math.round(base*SAZ[m-1]*f*ri(60,140)/100/10)*10;
+        const d=`${y}-${String(m).padStart(2,'0')}-${String(ri(2,27)).padStart(2,'0')}`;
+        const k=ri(2,3),itens=[];for(let j=0;j<k;j++)itens.push(pick(PRODUTOS)[0]);
+        pedidos.push({id:++pid,cliente:c.id,data:d,valor,produtos:[...new Set(itens)]});
+      }
+    }
+    // garante ao menos 3 pedidos em cada ano
+    [2025,2026].forEach(y=>{const n=pedidos.filter(p=>p.cliente===c.id&&p.data.startsWith(y)).length;
+      for(let q=n;q<3;q++){const m=y===2026?ri(1,lastMonth):ri(1,12);pedidos.push({id:++pid,cliente:c.id,data:`${y}-${String(m).padStart(2,'0')}-${String(ri(2,27)).padStart(2,'0')}`,valor:Math.round(base*(y===2026?fator:1)*ri(70,110)/100/10)*10,produtos:[pick(PRODUTOS)[0]]})}});
+    const tot25=sum(pedidos.filter(p=>p.cliente===c.id&&p.data.startsWith('2025')).map(p=>p.valor));
+    c.h2023=Math.round(tot25*ri(55,90)/100);c.h2024=Math.round(tot25*ri(75,105)/100);
+    // orçamentos históricos
+    const na=ri(4,7);for(let q=0;q<na;q++){const st=wpick([['Aprovado',60],['Perdido',28],['Em aberto',12]]);
+      mkOrc(c,st==='Em aberto'?'Em aberto':st,addDays(TODAY,-ri(st==='Em aberto'?3:30,330)))}
+  }
+  if(perfil==='orcamento'){mkOrc(c,'Em aberto',addDays(TODAY,-ri(3,20)))}
+  if(perfil==='negociacao'){mkOrc(c,'Em negociação',addDays(TODAY,-ri(10,30)))}
+  if(perfil==='perdido'){mkOrc(c,'Perdido',addDays(TODAY,-ri(25,90)))}
+  if(perfil==='contatado'&&R()<0.4){/* sem orçamento */}
+  // contatos
+  const nc=perfil==='prospect'?0:ativo?ri(3,6):ri(2,4);
+  const dias=[];for(let q=0;q<nc;q++)dias.push(ri(2,ativo?170:60));dias.sort((a,b)=>b-a);
+  dias.forEach((dn,q)=>{
+    const res=ativo?wpick([['Fez pedido',34],['Atendeu – tem interesse',20],['Atendeu – sem demanda agora',16],['Retornar depois',12],['Não atendeu',14],['Pediu orçamento',8]])
+      :(q===dias.length-1&&perfil==='orcamento')?'Pediu orçamento':wpick([['Atendeu – tem interesse',30],['Pediu orçamento',20],['Retornar depois',20],['Não atendeu',24],['Atendeu – sem demanda agora',6]]);
+    mkContato(c,addDays(TODAY,-dn),res,pick(CANAIS));
+  });
+  const meus=contatos.filter(k=>k.cliente===c.id);
+  if(meus.length&&perfil!=='perdido'){const u=meus[meus.length-1];
+    u.proximo=perfil==='orcamento'?'Ligar para acompanhar o orçamento':perfil==='negociacao'?'Revisar condições e prazo com o comprador':perfil==='risco'?'Reativar: oferecer condição de reposição':ativo?'Oferecer reposição de enxoval':'Enviar catálogo e retomar contato';
+    u.proximoData=addDays(TODAY,ri(-4,12));}
+});
+
+/* ============ cálculos ============ */
+const cli=id=>clientes.find(c=>c.id===id);
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function mensal(ps,y){const a=Array(12).fill(0);ps.filter(p=>p.data.startsWith(y)).forEach(p=>a[+p.data.slice(5,7)-1]+=p.valor);return a}
+function stats(c){
+  const ps=pedidos.filter(p=>p.cliente===c.id);
+  const ytd=y=>sum(ps.filter(p=>p.data.startsWith(y)&&+p.data.slice(5,7)<=11).map(p=>p.valor));
+  const a26=ytd('2026'),a25=ytd('2025');
+  const tot=y=>sum(ps.filter(p=>p.data.startsWith(y)).map(p=>p.valor));
+  const var_=a25>0?(a26-a25)/a25*100:(a26>0?100:null);
+  const ult=ps.length?ps.map(p=>p.data).sort().pop():null;
+  const os=orcs.filter(o=>o.cliente===c.id);
+  const aprov=os.filter(o=>o.status==='Aprovado').length,perd=os.filter(o=>o.status==='Perdido').length;
+  const ucont=contatos.filter(k=>k.cliente===c.id).map(k=>k.data).sort().pop()||null;
+  const risco=(c.perfil==='risco')||(ult&&dd(TODAY,ult)>120);
+  let tend='—';if(var_!==null&&ps.length){tend=var_>10?'Crescendo':var_<-10?'Em baixa':'Estável'}
+  return {ps,a26,a25,var_,ult,tot,os,aprov,perd,ucont,risco,tend,
+    ticket:ps.filter(p=>p.data.startsWith('2026')).length?a26/ps.filter(p=>p.data.startsWith('2026')).length:0,
+    abertos:sum(os.filter(o=>o.status==='Em aberto'||o.status==='Em negociação').map(o=>o.valor)),
+    conv:(aprov+perd)?aprov/(aprov+perd)*100:null};
+}
+/* ============ Supabase (sincronização na nuvem) ============ */
+const SB_URL='https://upkkyvsgooakcwkvuwiv.supabase.co';
+const SB_KEY='sb_publishable_5wsXg9e6K-JnspNm8xRfdQ_eeWkB3o9';
+const SB_ON=!SB_URL.startsWith('COLE_AQUI')&&!SB_KEY.startsWith('COLE_AQUI');
+const SB_H={apikey:SB_KEY,'Content-Type':'application/json'};
+async function sbFetch(path,opts={}){
+  const r=await fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{...SB_H,...(opts.headers||{})}});
+  if(!r.ok)throw new Error(path+' → '+r.status+' '+await r.text());
+  return r.status===204?null:r.json();
+}
+async function sbCarregar(){
+  const [cl,or,ct]=await Promise.all(['crm_clientes','crm_orcamentos','crm_contatos'].map(t=>sbFetch(t+'?select=dados')));
+  cl.forEach(({dados:x})=>{const c=clientes.find(y=>y.id===x.id);if(c)Object.assign(c,x);else clientes.push(x)});
+  or.forEach(({dados:x})=>{if(!orcs.some(o=>o.id===x.id)){orcs.push(x);oid=Math.max(oid,x.id)}});
+  ct.forEach(({dados:x})=>{if(!contatos.some(k=>k.id===x.id)){contatos.push(x);kid=Math.max(kid,x.id)}});
+}
+let sbTimer=null;
+function sbAgendarSalvar(){if(!SB_ON)return;clearTimeout(sbTimer);sbTimer=setTimeout(sbSalvar,600)}
+async function sbSalvar(){
+  const cl=clientes.filter(x=>x.user||x.userEdit).map(x=>({id:x.id,dados:x}));
+  const or=orcs.filter(x=>x.user).map(x=>({id:x.id,cliente_id:x.cliente,dados:x}));
+  const ct=contatos.filter(x=>x.user).map(x=>({id:x.id,cliente_id:x.cliente,dados:x}));
+  try{
+    for(const [t,rows] of [['crm_clientes',cl],['crm_orcamentos',or],['crm_contatos',ct]]){
+      if(rows.length)await sbFetch(t+'?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(rows)});
+    }
+  }catch(e){console.error('Supabase: não foi possível salvar.',e)}
+}
+
+const ST={};
+const LS_KEY='karsten-crm-hotelaria-v2';
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify({c:clientes.filter(x=>x.user),o:orcs.filter(x=>x.user),k:contatos.filter(x=>x.user),
+  e:clientes.filter(x=>!x.user&&x.userEdit).map(x=>({id:x.id,razao:x.razao,cnpj:x.cnpj,email:x.email,telefone:x.telefone,endereco:x.endereco,cidade:x.cidade,uf:x.uf,etapa:x.etapa,hist:x.hist,comprador:x.comprador,quartos:x.quartos}))}))}catch(e){}sbAgendarSalvar()}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(!d)return;
+  (d.e||[]).forEach(x=>{const c=clientes.find(y=>y.id===x.id);if(c){Object.assign(c,x);c.userEdit=true}});
+  (d.c||[]).forEach(x=>clientes.push(x));(d.o||[]).forEach(x=>{orcs.push(x);oid=Math.max(oid,x.id)});(d.k||[]).forEach(x=>{contatos.push(x);kid=Math.max(kid,x.id)})}catch(e){}}
+const refresh=()=>{clientes.forEach(c=>ST[c.id]=stats(c));saveLocal()};
+loadLocal();refresh();
+
+/* ============ UI helpers ============ */
+const badgeEtapa=e=>`<span class="badge ${{'Cliente ativo':'b-ok','Perdido':'b-ruim','Negociação':'b-turq','Orçamento enviado':'b-azul','Contatado':'b-bege','Prospecção':'b-cinza'}[e]}">${e}</span>`;
+const badgeTend=(t,v)=>t==='—'?'<span class="sub">—</span>':`<span class="badge ${t==='Crescendo'?'b-ok':t==='Em baixa'?'b-ruim':'b-cinza'}">${t==='Crescendo'?'▲':t==='Em baixa'?'▼':'■'} ${v>0?'+':''}${Math.round(v)}%</span>`;
+const badgeOrc=s=>`<span class="badge ${{'Aprovado':'b-ok','Perdido':'b-ruim','Em aberto':'b-azul','Em negociação':'b-turq'}[s]}">${s}</span>`;
+const ico={
+ inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>',
+ clientes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 10h5a1 1 0 0 1 1 1v10"/><path d="M8 8h2M8 12h2M8 16h2"/></svg>',
+ contatos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+ orcamentos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>',
+ funil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg>',
+ dashboards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ estrutura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/></svg>'};
+const MENU=[['inicio','Visão geral'],['clientes','Clientes'],['funil','Funil de vendas'],['contatos','Contatos'],['orcamentos','Orçamentos'],['dashboards','Dashboards'],['estrutura','Estrutura do CRM']];
+const kpi=(l,v,s,cls='')=>`<div class="card kpi"><small>${l}</small><b>${v}</b>${s?`<span class="${cls}">${s}</span>`:''}</div>`;
+let charts=[];
+const C={azul:'#0F4C97',turq:'#1FB1A8',bege:'#C9B79C',graf:'#2E3438',ruim:'#C0503F',azulcl:'#8FB1DC',ok:'#1E8E6A',alerta:'#C98A1B'};
+function chart(id,cfg){const el=document.getElementById(id);if(!el||!window.Chart)return;
+  Chart.defaults.font.family="'DM Sans',sans-serif";Chart.defaults.color='#6B7378';
+  charts.push(new Chart(el,cfg))}
+const baseOpt=(extra={})=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'#EFE8DA'},border:{display:false}}},...extra});
+const money=v=>brlk(v);
+function openModal(h,wide){$('#modal').innerHTML=h;$('#modal').classList.toggle('wide',!!wide);$('#ov').classList.add('on')}
+function closeModal(){$('#ov').classList.remove('on')}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+
+/* ============ rotas ============ */
+let tab='resumo',fil={q:'',etapa:'',seg:'',uf:'',tend:'',resp:''},ofil='Todos',dresp='';
+function route(){
+  charts.forEach(c=>c.destroy());charts=[];
+  const h=(location.hash||'#inicio').slice(1);
+  const m=h.match(/^cliente-(\d+)$/);
+  const key=m?'clientes':h;
+  $('#nav').innerHTML=MENU.map(([k,l])=>`<a href="#${k}" class="${k===key?'on':''}">${ico[k]}<span>${l}</span></a>`).join('');
+  const v=$('#view');
+  if(m)v.innerHTML=vCliente(+m[1]);
+  else v.innerHTML=({inicio:vInicio,clientes:vClientes,funil:vFunil,contatos:vContatos,orcamentos:vOrcamentos,dashboards:vDash,estrutura:vEstrutura}[h]||vInicio)();
+  window.scrollTo(0,0);
+  after(h,m);
+}
+let pendingTab=null;
+window.addEventListener('hashchange',()=>{tab=pendingTab||'resumo';pendingTab=null;route()});
+
+/* ============ VISÃO GERAL ============ */
+function vInicio(){
+  const ativos=clientes.filter(c=>c.etapa==='Cliente ativo');
+  const fat26=sum(pedidos.filter(p=>p.data.startsWith('2026')).map(p=>p.valor));
+  const fat25=sum(pedidos.filter(p=>p.data.startsWith('2025')&&+p.data.slice(5,7)<=11).map(p=>p.valor));
+  const abertos=orcs.filter(o=>o.status==='Em aberto'||o.status==='Em negociação');
+  const dec=orcs.filter(o=>o.status==='Aprovado'||o.status==='Perdido');
+  const conv=dec.length?dec.filter(o=>o.status==='Aprovado').length/dec.length*100:0;
+  const cont30=contatos.filter(k=>dd(TODAY,k.data)<=30).length;
+  const tarefas=contatos.filter(k=>k.proximo).sort((a,b)=>(a.proximoData||'9999').localeCompare(b.proximoData||'9999')).slice(0,7);
+  const risco=ativos.filter(c=>ST[c.id].risco);
+  const venc=abertos.filter(o=>dd(TODAY,o.data)>=10).sort((a,b)=>a.data.localeCompare(b.data));
+  return `<div class="top"><div><h1>Bom dia, equipe Hotelaria</h1><p>Resumo comercial de ${fd(TODAY)} · carteira de hotelaria Karsten</p></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sec" onclick="abrirImport()">⬆ Importar documentos</button><button class="btn" onclick="novoContato()">+ Registrar contato</button></div></div>
+  <div class="grid kpis">
+   ${kpi('Faturamento 2026 (até nov)',money(fat26),`${fat26>=fat25?'▲':'▼'} ${Math.round((fat26-fat25)/fat25*100)}% vs 2025`,fat26>=fat25?'up':'down')}
+   ${kpi('Clientes ativos',ativos.length,`${risco.length} em risco de inatividade`,'down')}
+   ${kpi('Orçamentos em andamento',money(sum(abertos.map(o=>o.valor))),`${abertos.length} orçamentos`,'flat')}
+   ${kpi('Conversão de orçamentos',Math.round(conv)+'%',`${dec.filter(o=>o.status==='Aprovado').length} fechados de ${dec.length} decididos`,'flat')}
+   ${kpi('Contatos nos últimos 30 dias',cont30,'','')}
+  </div>
+  <div class="grid cols2">
+   <div class="card"><h2>Próximos passos <small>agenda de contatos</small></h2>
+    <table><tbody>${tarefas.map(k=>{const c=cli(k.cliente),atraso=k.proximoData&&k.proximoData<TODAY;return `<tr class="click" onclick="location.hash='cliente-${c.id}'"><td><b>${esc(c.nome)}</b><div class="sub">${esc(k.proximo)}</div></td><td class="num"><span class="badge ${!k.proximoData?'b-cinza':atraso?'b-ruim':'b-azul'}">${!k.proximoData?'sem data':(atraso?'Atrasado · ':'')+fd(k.proximoData)}</span></td></tr>`}).join('')}</tbody></table></div>
+   <div class="card"><h2>Orçamentos parados há +10 dias <small>acompanhar</small></h2>
+    <table><tbody>${venc.length?venc.map(o=>{const c=cli(o.cliente);return `<tr class="click" onclick="abrirOrc(${o.id})"><td><b>${esc(c.nome)}</b><div class="sub">#${o.id} · enviado em ${fd(o.data)} · ${dd(TODAY,o.data)} dias</div></td><td class="num"><b>${brl(o.valor)}</b><div>${badgeOrc(o.status)}</div></td></tr>`}).join(''):'<tr><td class="sub">Nenhum orçamento parado.</td></tr>'}</tbody></table></div>
+  </div>
+  <div class="grid cols2" style="margin-top:16px">
+   <div class="card"><h2>Clientes em risco <small>sem compra há +120 dias ou em queda forte</small></h2>
+    <table><tbody>${risco.concat(ativos.filter(c=>!ST[c.id].risco&&ST[c.id].tend==='Em baixa')).slice(0,6).map(c=>{const s=ST[c.id];return `<tr class="click" onclick="location.hash='cliente-${c.id}'"><td><b>${esc(c.nome)}</b><div class="sub">${esc(c.cidade)}/${c.uf} · última compra ${fd(s.ult)}</div></td><td class="num">${badgeTend(s.tend,s.var_)}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="card"><h2>Clientes crescendo <small>2026 vs 2025</small></h2>
+    <table><tbody>${ativos.filter(c=>ST[c.id].tend==='Crescendo').sort((a,b)=>ST[b.id].var_-ST[a.id].var_).slice(0,6).map(c=>{const s=ST[c.id];return `<tr class="click" onclick="location.hash='cliente-${c.id}'"><td><b>${esc(c.nome)}</b><div class="sub">${esc(c.seg)} · ${brl(s.a26)} em 2026</div></td><td class="num">${badgeTend(s.tend,s.var_)}</td></tr>`}).join('')}</tbody></table></div>
+  </div>`;
+}
+
+/* ============ CLIENTES ============ */
+function vClientes(){
+  const ufs=[...new Set(clientes.map(c=>c.uf))].sort(),segs=[...new Set(clientes.map(c=>c.seg))];
+  return `<div class="top"><div><h1>Clientes</h1><p>Toda a base de hotelaria: ativos, prospects e perdidos.</p></div><div style="display:flex;gap:10px"><button class="btn sec" onclick="novoCliente()">+ Novo cliente</button><button class="btn" onclick="novoContato()">+ Registrar contato</button></div></div>
+  <div class="filters">
+   <input id="fq" placeholder="Buscar por nome, cidade ou comprador…" value="${esc(fil.q)}">
+   <select id="fe"><option value="">Todas as etapas</option>${ETAPAS.map(e=>`<option ${fil.etapa===e?'selected':''}>${e}</option>`).join('')}</select>
+   <select id="fs"><option value="">Todos os segmentos</option>${segs.map(e=>`<option ${fil.seg===e?'selected':''}>${e}</option>`).join('')}</select>
+   <select id="fu"><option value="">Todas as UFs</option>${ufs.map(e=>`<option ${fil.uf===e?'selected':''}>${e}</option>`).join('')}</select>
+   <select id="ft"><option value="">Toda tendência</option>${['Crescendo','Estável','Em baixa'].map(e=>`<option ${fil.tend===e?'selected':''}>${e}</option>`).join('')}</select>
+   <select id="fr"><option value="">Todas as vendedoras</option>${VENDEDORAS.map(e=>`<option ${fil.resp===e?'selected':''}>${e}</option>`).join('')}</select>
+  </div><div class="card" style="padding:6px"><div class="tbl-wrap" id="tb"></div></div>`;
+}
+function tabelaClientes(){
+  const q=fil.q.toLowerCase();
+  const L=clientes.filter(c=>(!q||(c.nome+c.cidade+c.comprador).toLowerCase().includes(q))&&(!fil.etapa||c.etapa===fil.etapa)&&(!fil.seg||c.seg===fil.seg)&&(!fil.uf||c.uf===fil.uf)&&(!fil.tend||ST[c.id].tend===fil.tend)&&(!fil.resp||c.resp===fil.resp));
+  $('#tb').innerHTML=`<table><thead><tr><th>Cliente</th><th>Segmento</th><th>Etapa</th><th>Vendedora</th><th>Último contato</th><th>Orçamento</th><th class="num">Compras 2026</th><th>Tendência</th></tr></thead><tbody>${L.map(c=>{const s=ST[c.id];const uo=s.os.slice().sort((a,b)=>b.data.localeCompare(a.data))[0];
+   return `<tr class="click" onclick="location.hash='cliente-${c.id}'"><td><b>${esc(c.nome)}</b> ${s.risco?'<span class="badge b-alerta">risco</span>':''}<div class="sub">${esc(c.cidade)}/${c.uf} · ${c.quartos} UHs · ${c.cat}</div></td><td>${esc(c.seg)}</td><td>${badgeEtapa(c.etapa)}</td><td>${esc(c.resp)}</td><td>${s.ucont?fd(s.ucont):'<span class="sub">sem contato</span>'}</td><td>${uo?`<b>${brl(uo.valor)}</b><div>${badgeOrc(uo.status)}</div>`:'<span class="sub">—</span>'}</td><td class="num">${s.a26?brl(s.a26):'—'}</td><td>${badgeTend(s.tend,s.var_)}</td></tr>`}).join('')||'<tr><td colspan="8" class="sub" style="padding:20px">Nenhum cliente encontrado.</td></tr>'}</tbody></table>`;
+}
+
+/* ============ CLIENTE (detalhe) ============ */
+function vCliente(id){
+  const c=cli(id),s=ST[id];if(!c)return '<p>Cliente não encontrado.</p>';
+  const tabs=[['resumo','Resumo'],['contatos','Contatos'],['orcamentos','Orçamentos'],['compras','Histórico de compras'],['notas','Notas']];
+  let body='';
+  if(tab==='resumo'){
+    const prox=contatos.filter(k=>k.cliente===id&&k.proximo)[0];
+    body=`<div class="grid kpis">
+      ${kpi('Compras 2026 (até nov)',s.a26?brl(s.a26):'—',s.var_===null?'':`${s.var_>=0?'▲':'▼'} ${Math.round(s.var_)}% vs 2025`,s.var_>=0?'up':'down')}
+      ${kpi('Ticket médio 2026',s.ticket?brl(s.ticket):'—','')}
+      ${kpi('Última compra',s.ult?fd(s.ult):'—',s.ult?dd(TODAY,s.ult)+' dias atrás':'',s.risco?'down':'flat')}
+      ${kpi('Orçamentos em aberto',brl(s.abertos),'')}
+      ${kpi('Conversão histórica',s.conv===null?'—':Math.round(s.conv)+'%',`${s.aprov} fechados · ${s.perd} perdidos`)}</div>
+    <div class="grid cols2"><div class="card"><h2>Compras por ano <small>R$</small></h2><div class="chart"><canvas id="cAnual"></canvas></div></div>
+    <div class="card"><h2>Compras por mês <small>2025 vs 2026</small></h2><div class="chart"><canvas id="cMes"></canvas></div></div></div>
+    ${(c.hist&&c.hist.length)?`<div class="card" style="margin-top:16px"><h2>Histórico do funil</h2>${c.hist.slice().reverse().slice(0,8).map(x=>`<div class="insight"><div><b>${x.de?esc(x.de)+' → ':''}${esc(x.para)}</b><div class="sub">${fd(x.data)}${x.motivo?' · '+esc(x.motivo):''}</div></div></div>`).join('')}</div>`:''}
+    <div class="card" style="margin-top:16px"><h2>Próximo passo</h2>${prox?`<b>${esc(prox.proximo)}</b> <span class="badge ${!prox.proximoData?'b-cinza':prox.proximoData<TODAY?'b-ruim':'b-azul'}">${prox.proximoData?fd(prox.proximoData):'sem data'}</span>`:'<span class="sub">Nenhum próximo passo agendado.</span>'}</div>`;
+  }
+  if(tab==='contatos'){
+    const L=contatos.filter(k=>k.cliente===id).sort((a,b)=>b.data.localeCompare(a.data));
+    body=`<div class="timeline">${L.map(k=>`<div class="tl"><div class="d">${fd(k.data)}<br>${k.canal}</div><div class="c"><b>${k.resultado}</b>${detVisita(k)}<div>${esc(k.obs)}</div>${k.proximo?`<div class="sub">Próximo passo: ${esc(k.proximo)}${k.proximoData?' · '+fd(k.proximoData):''}</div>`:''}</div></div>`).join('')||'<p class="sub">Nenhum contato registrado ainda.</p>'}</div>`;
+  }
+  if(tab==='orcamentos'){
+    body=`<div style="margin-bottom:12px"><button class="btn sec" onclick="abrirImport(${id})">⬆ Importar documentos</button></div><div class="card" style="padding:6px"><div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Data</th><th class="num">Valor</th><th>Resultado</th><th>Motivo (se perdido)</th><th>Concorrência</th></tr></thead><tbody>${s.os.sort((a,b)=>b.data.localeCompare(a.data)).map(o=>`<tr class="click" onclick="abrirOrc(${o.id})"><td>#${o.id}</td><td>${fd(o.data)}</td><td class="num"><b>${brl(o.valor)}</b></td><td>${badgeOrc(o.status)}</td><td>${esc(o.motivo)||'—'}</td><td>${esc(o.concorrente)||'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="sub" style="padding:18px">Sem orçamentos.</td></tr>'}</tbody></table></div></div>`;
+  }
+  if(tab==='compras'){
+    body=`<div class="card" style="padding:6px"><div class="tbl-wrap"><table><thead><tr><th>Pedido</th><th>Data</th><th>Produtos</th><th class="num">Valor</th></tr></thead><tbody>${s.ps.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<tr><td>#${p.id}</td><td>${fd(p.data)}</td><td>${p.produtos.map(esc).join(', ')}</td><td class="num"><b>${brl(p.valor)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="sub" style="padding:18px">Ainda sem compras.</td></tr>'}</tbody></table></div></div>`;
+  }
+  if(tab==='notas'){
+    body=`<div class="card f"><label>Observações sobre o cliente<textarea id="nt" placeholder="Preferências de produto, cores, ciclo de reposição, quem decide a compra…">${esc(c.notas)}</textarea></label><div class="actions"><button class="btn" onclick="cli(${id}).notas=$('#nt').value;cli(${id}).userEdit=true;saveLocal();this.textContent='Salvo ✓'">Salvar notas</button></div></div>`;
+  }
+  return `<span class="crumb" onclick="location.hash='clientes'">← Clientes</span>
+  <div class="head-cli"><div><h1>${esc(c.nome)}</h1><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${badgeEtapa(c.etapa)}<span class="badge b-bege">${esc(c.seg)}</span>${badgeTend(s.tend,s.var_)}${s.risco?'<span class="badge b-alerta">Em risco</span>':''}</div></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sec" onclick="abrirImport(${id})">⬆ Importar documentos</button><button class="btn" onclick="novoContato(${id})">+ Registrar contato</button></div></div>
+  <div class="facts"><div>Cidade<b>${esc(c.cidade)}/${c.uf}</b></div><div>Porte<b>${c.quartos} UHs · ${c.cat}</b></div><div>Comprador<b>${esc(c.comprador)} (${c.cargo})</b></div><div>Vendedora<b>${esc(c.resp)}</b></div><div>Origem<b>${esc(c.origem)}</b></div><div>Cliente desde<b>${c.desde||'—'}</b></div>${c.cnpj?`<div>CNPJ<b>${esc(c.cnpj)}</b></div>`:''}${c.email?`<div>E-mail<b>${esc(c.email)}</b></div>`:''}${c.telefone?`<div>Telefone<b>${esc(c.telefone)}</b></div>`:''}${c.endereco?`<div>Endereço de entrega<b>${esc(c.endereco)}</b></div>`:''}</div>
+  <div class="card" style="margin-top:16px;padding:14px 18px"><div class="sub" style="margin-bottom:8px;font-weight:600">Etapa no funil de vendas</div>${stepperF(c)}</div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';route()">${l}</button>`).join('')}</div>${body}`;
+}
+
+/* ============ FUNIL ============ */
+function vFunil(){
+  return `<div class="top"><div><h1>Funil de vendas</h1><p>Em que etapa está cada cliente. Use o seletor do cartão para mover.</p></div></div>
+  <div class="kanban">${ETAPAS.map(e=>{const L=clientes.filter(c=>c.etapa===e);
+   const tot=sum(L.map(c=>{const s=ST[c.id];return e==='Cliente ativo'?s.a26:s.abertos}));
+   return `<div class="col"><h3>${e}<span class="badge b-cinza">${L.length}</span></h3><div class="sub" style="margin:-4px 0 10px">${e==='Cliente ativo'?'Compras 2026: ':'Em orçamento: '}${brlk(tot)}</div>
+   ${L.map(c=>{const s=ST[c.id];return `<div class="kc" onclick="location.hash='cliente-${c.id}'"><b>${esc(c.nome)}</b><div class="sub">${esc(c.cidade)}/${c.uf} · ${esc(c.seg)}</div><div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center"><span class="sub">${esc(c.resp)}</span>${s.abertos?`<b>${brl(s.abertos)}</b>`:badgeTend(s.tend,s.var_)}</div>
+    <select onclick="event.stopPropagation()" onchange="setEtapa(cli(${c.id}),this.value,'Movido manualmente');saveLocal();route()">${ETAPAS.map(x=>`<option ${x===e?'selected':''}>${x}</option>`).join('')}</select></div>`}).join('')}</div>`}).join('')}</div>`;
+}
+
+/* ============ CONTATOS ============ */
+function vContatos(){
+  const L=contatos.slice().sort((a,b)=>b.data.localeCompare(a.data)).slice(0,60);
+  return `<div class="top"><div><h1>Contatos</h1><p>Registro de todos os contatos com clientes de hotelaria (últimos 60).</p></div><button class="btn" onclick="novoContato()">+ Registrar contato</button></div>
+  <div class="card" style="padding:6px"><div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Canal</th><th>Resultado do contato</th><th>Observação</th><th>Próximo passo</th></tr></thead><tbody>${L.map(k=>{const c=cli(k.cliente);return `<tr class="click" onclick="location.hash='cliente-${c.id}'"><td>${fd(k.data)}</td><td><b>${esc(c.nome)}</b><div class="sub">${esc(c.resp)}</div></td><td>${k.canal}</td><td><span class="badge ${k.resultado==='Fez pedido'?'b-ok':k.resultado==='Não atendeu'?'b-cinza':k.resultado==='Pediu orçamento'?'b-azul':'b-turq'}">${k.resultado}</span></td><td>${detVisita(k)}${esc(k.obs.length>260?k.obs.slice(0,260)+'…':k.obs)}</td><td>${k.proximo?esc(k.proximo)+(k.proximoData?'<div class="sub">'+fd(k.proximoData)+'</div>':''):'—'}</td></tr>`}).join('')}</tbody></table></div></div>`;
+}
+function camposCliente(){
+  const segs=['Hotel','Resort','Pousada','Flat / Apart-hotel','Rede hoteleira','Hostel'];
+  const ufs=['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
+  return `<label>Nome / razão social *<input id="cn" placeholder="Ex.: Hotel Vista Mar Ltda"></label>
+   <div class="row"><label>CNPJ<input id="cj" placeholder="00.000.000/0000-00"></label><label>Telefone<input id="ct"></label></div>
+   <div class="row"><label>E-mail<input id="ce" type="email"></label><label>Endereço de entrega<input id="ca"></label></div>
+   <div class="row"><label>Segmento<select id="cs">${segs.map(x=>`<option>${x}</option>`).join('')}</select></label>
+   <label>Categoria<select id="cg">${['1★','2★','3★','4★','5★','Sem classificação'].map(x=>`<option ${x==='3★'?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="row"><label>Cidade<input id="cc"></label><label>UF<select id="cu">${ufs.map(x=>`<option ${x==='SC'?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="row"><label>Nº de quartos (UHs)<input id="cq" type="number" min="1" placeholder="Ex.: 80"></label>
+   <label>Origem<select id="co">${ORIGENS.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+   <div class="row"><label>Nome do comprador<input id="cp"></label><label>Cargo<select id="cr">${['Compras','Governança','Gerente Geral','Diretoria Operacional','Proprietário'].map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+   <label>Vendedora responsável<select id="cv">${VENDEDORAS.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
+}
+function criarCliente(etapa){
+  const nome=$('#cn').value.trim();
+  if(!nome){$('#cn').style.borderColor='var(--ruim)';$('#cn').focus();return null}
+  const c={user:true,id:Math.max(...clientes.map(x=>x.id))+1,nome,razao:nome,cnpj:$('#cj').value.trim(),telefone:$('#ct').value.trim(),email:$('#ce').value.trim(),endereco:$('#ca').value.trim(),seg:$('#cs').value,cidade:$('#cc').value||'—',uf:$('#cu').value,quartos:+$('#cq').value||0,cat:$('#cg').value,
+    perfil:'novo',fator:1,etapa,resp:$('#cv').value,origem:$('#co').value,comprador:$('#cp').value||'—',cargo:$('#cr').value,notas:'',desde:null};
+  clientes.push(c);return c;
+}
+function novoCliente(){
+  openModal(`<h2>Novo cliente</h2><div class="f">${camposCliente()}</div>
+  <div class="actions"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarCliente()">Salvar cliente</button></div>`);
+}
+function salvarCliente(){
+  const c=criarCliente('Prospecção');if(!c)return;c.hist=[{data:TODAY,de:'',para:'Prospecção',motivo:'Cadastro'}];
+  refresh();closeModal();location.hash='cliente-'+c.id;
+}
+const detVisita=k=>k.tipoDoc==='visita'?`<div class="sub" style="margin-bottom:3px">Relatório de visita${k.representante?' · rep. '+esc(k.representante):''}${k.contato?' · falou com '+esc(k.contato):''}${k.objetivo?' · objetivo: '+esc(k.objetivo):''}${k.concorrente?' · concorrente: '+esc(k.concorrente):''}${k.produtos?' · interesse: '+esc(k.produtos):''}${k.potencial?' · potencial: '+esc(k.potencial):''}${k.arquivo?' · '+esc(k.arquivo):''}</div>`:'';
+function novoContato(id){
+  openModal(`<h2>Registrar contato</h2><div class="f">
+   <label>Cliente<select id="mc" onchange="$('#novo').style.display=this.value==='novo'?'grid':'none'"><option value="novo">➕ Cliente novo (cadastrar agora)</option>${clientes.map(c=>`<option value="${c.id}" ${c.id===id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
+   <div id="novo" class="f" style="display:none;background:var(--bege-cl);border-radius:12px;padding:14px"><b>Dados do novo cliente</b>${camposCliente()}</div>
+   <div class="row"><label>Canal<select id="mca">${CANAIS.map(x=>`<option>${x}</option>`).join('')}</select></label>
+   <label>Resultado do contato<select id="mr">${RESULT_CONTATO.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+   <label>O que foi conversado<textarea id="mo"></textarea></label>
+   <div class="row"><label>Próximo passo<input id="mp" placeholder="Ex.: enviar orçamento"></label><label>Data do próximo passo<input id="md" type="date" value="${addDays(TODAY,3)}"></label></div>
+  </div><div class="actions"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarContato()">Salvar</button></div>`);
+  if(!id){$('#mc').value=clientes[0]?'novo':'';$('#novo').style.display='grid'}
+}
+function salvarContato(){
+  let cid,c,r=$('#mr').value;
+  if($('#mc').value==='novo'){c=criarCliente('Contatado');if(!c)return;cid=c.id}
+  else{cid=+$('#mc').value;c=cli(cid);if(c.etapa==='Prospecção')setEtapa(c,'Contatado','Contato registrado')}
+  contatos.forEach(k=>{if(k.cliente===cid){k.proximo='';k.proximoData=''}});
+  contatos.push({user:true,id:++kid,cliente:cid,data:TODAY,canal:$('#mca').value,resultado:r,obs:$('#mo').value||'(sem observação)',proximo:$('#mp').value,proximoData:$('#mp').value?$('#md').value:''});
+    refresh();closeModal();route();
+}
+
+/* ============ ORÇAMENTOS ============ */
+function vOrcamentos(){
+  const L=orcs.filter(o=>ofil==='Todos'||o.status===ofil).sort((a,b)=>b.data.localeCompare(a.data));
+  const dec=orcs.filter(o=>o.status==='Aprovado'||o.status==='Perdido');
+  return `<div class="top"><div><h1>Orçamentos</h1><p>Valor, resultado, motivo de perda e concorrência.</p></div><button class="btn" onclick="abrirImport()">⬆ Importar documentos</button></div>
+  <div class="grid kpis">
+   ${kpi('Em aberto',brl(sum(orcs.filter(o=>o.status==='Em aberto').map(o=>o.valor))),orcs.filter(o=>o.status==='Em aberto').length+' aguardando resposta')}
+   ${kpi('Em negociação',brl(sum(orcs.filter(o=>o.status==='Em negociação').map(o=>o.valor))),orcs.filter(o=>o.status==='Em negociação').length+' em negociação')}
+   ${kpi('Aprovados',brl(sum(orcs.filter(o=>o.status==='Aprovado').map(o=>o.valor))),orcs.filter(o=>o.status==='Aprovado').length+' fechados','up')}
+   ${kpi('Perdidos',brl(sum(orcs.filter(o=>o.status==='Perdido').map(o=>o.valor))),orcs.filter(o=>o.status==='Perdido').length+' não fecharam','down')}
+   ${kpi('Taxa de conversão',(dec.length?Math.round(orcs.filter(o=>o.status==='Aprovado').length/dec.length*100):0)+'%','sobre orçamentos decididos')}</div>
+  <div class="chips">${['Todos',...STATUS_ORC].map(s=>`<button class="chip ${ofil===s?'on':''}" onclick="ofil='${s}';route()">${s}</button>`).join('')}</div>
+  <div class="card" style="padding:6px"><div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Cliente</th><th>Data</th><th class="num">Valor</th><th>Resultado</th><th>Motivo</th><th>Concorrência</th></tr></thead><tbody>${L.map(o=>{const c=cli(o.cliente);return `<tr class="click" onclick="abrirOrc(${o.id})"><td>#${o.id}</td><td><b>${esc(c.nome)}</b><div class="sub">${esc(c.resp)}</div></td><td>${fd(o.data)}</td><td class="num"><b>${brl(o.valor)}</b></td><td>${badgeOrc(o.status)}</td><td>${esc(o.motivo)||'—'}</td><td>${esc(o.concorrente)||'—'}</td></tr>`}).join('')}</tbody></table></div></div>`;
+}
+function abrirOrc(id){
+  const o=orcs.find(x=>x.id===id),c=cli(o.cliente);
+  const info=[['Nº do orçamento',o.numero],['Validade',o.validade],['Condição de pagamento',o.pagamento],['Prazo de entrega',o.prazoEntrega],['Frete',o.frete],['Vendedor',o.vendedor],['Endereço de entrega',o.entrega]].filter(x=>x[1]);
+  openModal(`<h2>Orçamento #${o.id}${o.numero?' · nº '+esc(o.numero):''}</h2><div class="sub" style="margin:-8px 0 12px">${esc(c.nome)}${c.cnpj?' · '+esc(c.cnpj):''} · emitido em ${fd(o.data)}${o.arquivo?' · PDF: '+esc(o.arquivo):''}</div>
+  ${info.length?`<div class="facts" style="margin:0 0 14px">${info.map(x=>`<div>${x[0]}<b>${esc(x[1])}</b></div>`).join('')}</div>`:''}
+  <div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Produto</th><th>Tamanho</th><th class="num">Qtd.</th><th class="num">Unit.</th><th class="num">Total</th></tr></thead><tbody>${o.itens.map(i=>`<tr><td>${esc(i.cod||'—')}</td><td>${esc(i.prod)}</td><td>${esc(i.tam||'—')}</td><td class="num">${fmtQ(i.qtd)}</td><td class="num">${i.unit.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</td><td class="num">${(i.total!=null?i.total:i.qtd*i.unit).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</td></tr>`).join('')}<tr><td colspan="5"><b>Valor do orçamento</b></td><td class="num"><b>${brl2(o.valor)}</b></td></tr></tbody></table></div>
+  <div class="f" style="margin-top:16px"><label>Resultado do orçamento<select id="os" onchange="$('#oextra').style.display=this.value==='Perdido'?'grid':'none'">${STATUS_ORC.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
+   <div id="oextra" class="row" style="display:${o.status==='Perdido'?'grid':'none'}"><label>Motivo de não ter fechado<select id="om"><option value="">—</option>${MOTIVOS.map(m=>`<option ${o.motivo===m?'selected':''}>${m}</option>`).join('')}</select></label>
+   <label>Quem é a concorrência<select id="oc"><option value="">—</option>${CONCORRENTES.map(m=>`<option ${o.concorrente===m?'selected':''}>${m}</option>`).join('')}</select></label></div></div>
+  <div class="actions"><button class="btn sec" onclick="closeModal()">Fechar</button><button class="btn" onclick="salvarOrc(${o.id})">Salvar resultado</button></div>`,true);
+}
+function salvarOrc(id){
+  const o=orcs.find(x=>x.id===id);o.status=$('#os').value;
+  if(o.status==='Perdido'){o.motivo=$('#om').value;o.concorrente=$('#oc').value}else{o.motivo='';o.concorrente=''}
+  const c=cli(o.cliente);
+  if(o.status==='Aprovado'&&c.etapa!=='Cliente ativo'&&c.etapa!=='Perdido')setEtapa(c,'Cliente ativo','Orçamento #'+o.id+' aprovado');
+  if(o.status==='Em negociação'&&(c.etapa==='Orçamento enviado'))setEtapa(c,'Negociação','Orçamento #'+o.id+' em negociação');
+  if(o.status==='Perdido'&&c.etapa!=='Cliente ativo')setEtapa(c,'Perdido','Orçamento #'+o.id+' perdido');
+  refresh();closeModal();route();
+}
+
+/* ============ DASHBOARDS ============ */
+function vDash(){
+  const cs=clientes.filter(c=>!dresp||c.resp===dresp),ids=new Set(cs.map(c=>c.id));
+  const ps=pedidos.filter(p=>ids.has(p.cliente)),os=orcs.filter(o=>ids.has(o.cliente));
+  const ativos=cs.filter(c=>c.etapa==='Cliente ativo');
+  const f26=sum(ps.filter(p=>p.data.startsWith('2026')).map(p=>p.valor)),f25=sum(ps.filter(p=>p.data.startsWith('2025')&&+p.data.slice(5,7)<=11).map(p=>p.valor));
+  const dec=os.filter(o=>o.status==='Aprovado'||o.status==='Perdido'),ap=dec.filter(o=>o.status==='Aprovado');
+  const perd=os.filter(o=>o.status==='Perdido');
+  const cres=ativos.filter(c=>ST[c.id].tend==='Crescendo').length,baixa=ativos.filter(c=>ST[c.id].tend==='Em baixa').length;
+  // insights
+  const mot={};perd.forEach(o=>mot[o.motivo]=(mot[o.motivo]||0)+1);
+  const topMot=Object.entries(mot).sort((a,b)=>b[1]-a[1])[0];
+  const con={};perd.filter(o=>o.concorrente&&o.concorrente!=='—').forEach(o=>con[o.concorrente]=(con[o.concorrente]||0)+o.valor);
+  const topCon=Object.entries(con).sort((a,b)=>b[1]-a[1])[0];
+  const segs={};ps.filter(p=>p.data.startsWith('2026')).forEach(p=>{const s=cli(p.cliente).seg;segs[s]=(segs[s]||0)+p.valor});
+  const topSeg=Object.entries(segs).sort((a,b)=>b[1]-a[1])[0];
+  const risk=ativos.filter(c=>ST[c.id].risco);const riskVal=sum(risk.map(c=>ST[c.id].a25));
+  const ins=[];
+  if(topMot)ins.push(['b-ruim','!',`<b>${topMot[0]}</b> é o principal motivo de perda`,`${topMot[1]} de ${perd.length} orçamentos perdidos (${Math.round(topMot[1]/perd.length*100)}%).`]);
+  if(topCon)ins.push(['b-alerta','⚔',`<b>${topCon[0]}</b> é a concorrência que mais tira valor`,`${brl(topCon[1])} em orçamentos perdidos em que aparece como concorrente.`]);
+  ins.push(['b-ruim','▼',`<b>${risk.length} clientes ativos em risco</b>`,`Sem compra há mais de 120 dias; representaram ${brl(riskVal)} em 2025. Priorize a reativação.`]);
+  ins.push(['b-ok','▲',`<b>${cres} clientes crescendo</b> contra ${baixa} em baixa`,`Base ativa comparada ao mesmo período de 2025.`]);
+  if(topSeg)ins.push(['b-azul','★',`<b>${topSeg[0]}</b> lidera o faturamento de 2026`,`${Math.round(topSeg[1]/f26*100)}% do total (${brl(topSeg[1])}).`]);
+  const lista=ativos.slice().sort((a,b)=>ST[b.id].var_-ST[a.id].var_);
+  const linhas=(L)=>L.map(c=>{const s=ST[c.id];return `<tr class="click" onclick="location.hash='cliente-${c.id}'"><td><b>${esc(c.nome)}</b><div class="sub">${esc(c.cidade)}/${c.uf}</div></td><td class="num">${brl(s.a26)}</td><td class="num">${badgeTend(s.tend,s.var_)}</td></tr>`}).join('');
+  window._dash={ps,os,cs,perd,dec,ap};
+  return `<div class="top"><div><h1>Dashboards</h1><p>Indicadores e insights da hotelaria.</p></div>
+   <div class="filters" style="margin:0"><select id="dr"><option value="">Toda a equipe</option>${VENDEDORAS.map(v=>`<option ${dresp===v?'selected':''}>${v}</option>`).join('')}</select></div></div>
+  <div class="grid kpis">
+   ${kpi('Faturamento 2026 (até nov)',money(f26),`${f26>=f25?'▲':'▼'} ${f25?Math.round((f26-f25)/f25*100):0}% vs 2025`,f26>=f25?'up':'down')}
+   ${kpi('Ticket médio por pedido',brl(f26/Math.max(1,ps.filter(p=>p.data.startsWith('2026')).length)),'')}
+   ${kpi('Conversão de orçamentos',dec.length?Math.round(ap.length/dec.length*100)+'%':'—',`${ap.length} de ${dec.length}`)}
+   ${kpi('Ticket médio de orçamento',brl(sum(os.map(o=>o.valor))/Math.max(1,os.length)),'')}
+   ${kpi('Clientes ativos',ativos.length,`${cres} crescendo · ${baixa} em baixa`)}</div>
+  <div class="card" style="margin-bottom:16px"><h2>Insights automáticos</h2>${ins.map(i=>`<div class="insight"><i class="badge ${i[0]}">${i[1]}</i><div>${i[2]}<div class="sub">${i[3]}</div></div></div>`).join('')}</div>
+  ${statusHtml(os)}
+  ${funilHtml(cs)}
+  <div class="grid cols2">
+   <div class="card"><h2>Faturamento mensal <small>2025 vs 2026</small></h2><div class="chart tall"><canvas id="d1"></canvas></div></div>
+   <div class="card"><h2>Clientes por etapa do funil</h2><div class="chart tall"><canvas id="d2"></canvas></div></div>
+   <div class="card"><h2>Por que não fechou? <small>motivos de perda</small></h2><div class="chart"><canvas id="d3"></canvas></div></div>
+   <div class="card"><h2>Concorrência <small>valor perdido (R$)</small></h2><div class="chart"><canvas id="d4"></canvas></div></div>
+   <div class="card"><h2>Faturamento 2026 por segmento</h2><div class="chart"><canvas id="d5"></canvas></div></div>
+   <div class="card"><h2>Faturamento 2026 por estado</h2><div class="chart"><canvas id="d6"></canvas></div></div>
+   <div class="card"><h2>Resultado dos contatos</h2><div class="chart"><canvas id="d7"></canvas></div></div>
+   <div class="card"><h2>Conversão de orçamentos por vendedora</h2><div class="chart"><canvas id="d8"></canvas></div></div>
+  </div>
+  ${perdasHtml(os)}
+  <div class="grid cols2" style="margin-top:16px">
+   <div class="card"><h2>Maiores crescimentos <small>2026 vs 2025</small></h2><table><tbody>${linhas(lista.slice(0,5))}</tbody></table></div>
+   <div class="card"><h2>Maiores quedas <small>2026 vs 2025</small></h2><table><tbody>${linhas(lista.slice(-5).reverse())}</tbody></table></div>
+  </div>`;
+}
+/* ---- orçamentos: situação, perdas e exportação ---- */
+let pfil='Todos';
+const numOrc=o=>o.numero?String(o.numero):'#'+o.id;
+const COR_ST={'Em aberto':'b-azul','Em negociação':'b-alerta','Aprovado':'b-ok','Perdido':'b-ruim'};
+function statusHtml(os){
+  const tot=sum(os.map(o=>o.valor));
+  const ds={'Em aberto':'Enviados, aguardando resposta do cliente','Em negociação':'Cliente respondeu e há negociação em curso','Aprovado':'Fechados: viraram pedido','Perdido':'Não fecharam (motivo registrado abaixo)'};
+  const cards=STATUS_ORC.map(s=>{const L=os.filter(o=>o.status===s),v=sum(L.map(o=>o.valor));
+    return `<div class="card kpi"><small><span class="badge ${COR_ST[s]}">${s==='Aprovado'?'Aprovados / fechados':s}</span></small><b>${L.length} <span style="font-size:14px;font-weight:400">orçamento${L.length===1?'':'s'}</span></b><span style="font-weight:700;color:var(--azul-esc);font-size:15px">${brl(v)}</span><span class="sub">${tot?Math.round(v/tot*100):0}% do valor · ${ds[s]}</span></div>`}).join('');
+  return `<div class="card" style="margin-bottom:16px"><h2>Orçamentos por situação <small>${os.length} orçamentos · ${brl(tot)} no total</small></h2><div class="grid kpis" style="margin:0">${cards}</div></div>`;
+}
+function linhasPerdas(os){
+  return os.filter(o=>o.status==='Perdido'&&(pfil==='Todos'||o.motivo===pfil)).sort((a,b)=>b.data.localeCompare(a.data));
+}
+function perdasHtml(os){
+  const perd=os.filter(o=>o.status==='Perdido'),L=linhasPerdas(os);
+  const motivos=[...new Set(perd.map(o=>o.motivo||'Sem motivo informado'))];
+  const resumo=motivos.map(m=>{const x=perd.filter(o=>(o.motivo||'Sem motivo informado')===m);return {m,n:x.length,v:sum(x.map(o=>o.valor))}}).sort((a,b)=>b.v-a.v);
+  return `<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Orçamentos perdidos e motivos <small>${L.length} de ${perd.length} · ${brl(sum(L.map(o=>o.valor)))}</small></h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="pf" onchange="pfil=this.value;route()"><option>Todos</option>${motivos.map(m=>`<option ${pfil===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+   <button class="btn" onclick="exportarPerdas('xlsx')">⬇ Exportar planilha (.xlsx)</button><button class="btn sec" onclick="exportarPerdas('csv')">⬇ CSV</button></div></div>
+   <div class="chips" style="margin:12px 0 6px">${resumo.map(r=>`<span class="badge b-bege">${esc(r.m)}: ${r.n} · ${brl(r.v)}</span>`).join('')}</div>
+   <div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Nº orçamento</th><th>Data</th><th class="num">Valor</th><th>Motivo da perda</th><th>Concorrência</th><th>Vendedora</th></tr></thead><tbody>${L.map(o=>{const c=cli(o.cliente);return `<tr class="click" onclick="abrirOrc(${o.id})"><td><b>${esc(c.nome)}</b><div class="sub">${esc(c.cidade)}/${esc(c.uf)}</div></td><td>${esc(numOrc(o))}</td><td>${fd(o.data)}</td><td class="num"><b>${brl(o.valor)}</b></td><td>${esc(o.motivo)||'<span class="sub">sem motivo</span>'}</td><td>${esc(o.concorrente)||'—'}</td><td>${esc(c.resp)}</td></tr>`}).join('')||'<tr><td colspan="7" class="sub" style="padding:18px">Nenhum orçamento perdido neste filtro.</td></tr>'}</tbody></table></div></div>`;
+}
+async function baixar(nome,bytes,mime){
+  try{
+    const d=await (window.claude&&claude.use?claude.use('downloads'):null);
+    if(d){await d.save({filename:nome,data:new Blob([bytes],{type:mime})});toast('Arquivo gerado: '+nome);return}
+  }catch(e){if(e&&/declin|cancel|denied|recus/i.test(String(e.message||e.code||e)))return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:mime}));a.download=nome;document.body.appendChild(a);a.click();a.remove();toast('Arquivo gerado: '+nome);
+}
+function exportarPerdas(fmt){
+  const os=(window._dash&&window._dash.os)||orcs;
+  const perd=os.filter(o=>o.status==='Perdido'),L=linhasPerdas(os);
+  const rows=L.map(o=>{const c=cli(o.cliente);return {'Cliente':c.nome,'CNPJ':c.cnpj||'','Cidade':c.cidade,'UF':c.uf,'Nº do orçamento':numOrc(o),'Data':o.data,'Valor (R$)':Math.round(o.valor*100)/100,'Motivo da perda':o.motivo||'Sem motivo informado','Concorrência':o.concorrente&&o.concorrente!=='—'?o.concorrente:'','Vendedora':c.resp}});
+  const resumo={};perd.forEach(o=>{const m=o.motivo||'Sem motivo informado';resumo[m]=resumo[m]||{n:0,v:0};resumo[m].n++;resumo[m].v+=o.valor});
+  const rs=Object.entries(resumo).sort((a,b)=>b[1].v-a[1].v).map(([m,x])=>({'Motivo da perda':m,'Qtde de orçamentos':x.n,'Valor perdido (R$)':Math.round(x.v*100)/100,'% das perdas':perd.length?Math.round(x.n/perd.length*1000)/10:0}));
+  const stamp=TODAY.replace(/-/g,'');
+  if(!rows.length){toast('Não há orçamentos perdidos neste filtro para exportar.');return}
+  if(fmt==='csv'){
+    const cols=Object.keys(rows[0]),esc2=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const txt='\ufeff'+[cols.join(';'),...rows.map(r=>cols.map(k=>esc2(typeof r[k]==='number'?String(r[k]).replace('.',','):r[k])).join(';'))].join('\r\n');
+    baixar('orcamentos-perdidos-'+stamp+'.csv',new TextEncoder().encode(txt),'text/csv;charset=utf-8');return;
+  }
+  if(typeof XLSX==='undefined'){toast('Biblioteca de planilhas não carregou. Use o botão CSV.');return}
+  const wb=XLSX.utils.book_new();
+  const w1=XLSX.utils.json_to_sheet(rows);w1['!cols']=[34,20,16,5,16,12,14,28,18,16].map(w=>({wch:w}));
+  const w2=XLSX.utils.json_to_sheet(rs);w2['!cols']=[30,18,20,13].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,w1,'Orçamentos perdidos');XLSX.utils.book_append_sheet(wb,w2,'Resumo por motivo');
+  const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  baixar('orcamentos-perdidos-'+stamp+'.xlsx',new Uint8Array(out),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+/* ---- funil de conversão ---- */
+function maiorEtapa(c){
+  let m=PASSOS_F.indexOf(c.etapa);
+  (c.hist||[]).forEach(x=>{[x.de,x.para].forEach(e=>{const i=PASSOS_F.indexOf(e);if(i>m)m=i})});
+  const os=orcs.filter(o=>o.cliente===c.id);
+  if(contatos.some(k=>k.cliente===c.id))m=Math.max(m,1);
+  if(os.length)m=Math.max(m,2);
+  if(os.some(o=>o.status==='Em negociação'))m=Math.max(m,3);
+  if(os.some(o=>o.status==='Aprovado')||pedidos.some(p=>p.cliente===c.id))m=Math.max(m,4);
+  return Math.max(m,0);
+}
+function funilHtml(cs){
+  const alc=PASSOS_F.map(()=>0);
+  const perdidosEm=PASSOS_F.map(()=>0);
+  cs.forEach(c=>{const m=maiorEtapa(c);for(let i=0;i<=m;i++)alc[i]++;if(c.etapa==='Perdido')perdidosEm[m]++});
+  const max=Math.max(1,alc[0]);
+  const linhas=PASSOS_F.map((p,i)=>{
+    const w=Math.max(8,Math.round(alc[i]/max*100));
+    const prox=i<PASSOS_F.length-1?alc[i+1]:null;
+    const taxa=prox!==null&&alc[i]?Math.round(prox/alc[i]*100):null;
+    const atual=cs.filter(c=>c.etapa===p).length;
+    return `<div class="fn-row"><div class="fn-lab"><b>${p}</b><div class="sub">${atual} ${atual===1?'cliente está':'clientes estão'} aqui agora</div></div>
+      <div class="fn-bar"><span style="width:${w}%">${alc[i]}</span></div></div>
+      ${taxa!==null?`<div class="fn-conv"><span class="badge ${taxa>=50?'b-ok':taxa>=25?'b-alerta':'b-ruim'}">↓ ${prox} de ${alc[i]} passaram para ${PASSOS_F[i+1]} · ${taxa}%</span><span class="sub">${alc[i]-prox} não avançaram${perdidosEm[i]?` (${perdidosEm[i]} perdidos nesta etapa)`:''}</span></div>`:''}`;
+  }).join('');
+  const perdidos=cs.filter(c=>c.etapa==='Perdido').length;
+  const geral=alc[0]?Math.round(alc[PASSOS_F.length-1]/alc[0]*100):0;
+  return `<div class="card" style="margin-bottom:16px"><h2>Funil de vendas <small>quantos passaram de uma etapa para a outra</small></h2>
+   <div class="fn">${linhas}</div>
+   <div class="note" style="margin-top:14px">Conversão geral: <b>${alc[PASSOS_F.length-1]} de ${alc[0]}</b> clientes chegaram a <b>Cliente ativo</b> (<b>${geral}%</b>). Perdidos: <b>${perdidos}</b>. “Passaram” considera a maior etapa que o cliente já alcançou (pelo histórico do funil, contatos, orçamentos e pedidos).</div></div>`;
+}
+function dashCharts(){
+  const {ps,os,cs,perd,dec}=window._dash;
+  const m25=mensal(ps,'2025'),m26=mensal(ps,'2026');
+  chart('d1',{type:'bar',data:{labels:MESES,datasets:[{label:'2025',data:m25,backgroundColor:C.bege,borderRadius:4},{label:'2026',data:m26,backgroundColor:C.azul,borderRadius:4}]},options:baseOpt({plugins:{legend:{display:true,position:'bottom'}},scales:{x:{grid:{display:false}},y:{grid:{color:'#EFE8DA'},border:{display:false},ticks:{callback:v=>brlk(v)}}}})});
+  chart('d2',{type:'bar',data:{labels:ETAPAS,datasets:[{data:ETAPAS.map(e=>cs.filter(c=>c.etapa===e).length),backgroundColor:[C.bege,C.azulcl,C.azul,C.turq,C.ok,C.ruim],borderRadius:6}]},options:baseOpt({indexAxis:'y',scales:{x:{grid:{color:'#EFE8DA'},ticks:{precision:0}},y:{grid:{display:false}}}})});
+  const mot={};perd.forEach(o=>mot[o.motivo]=(mot[o.motivo]||0)+1);const me=Object.entries(mot).sort((a,b)=>b[1]-a[1]);
+  chart('d3',{type:'bar',data:{labels:me.map(x=>x[0]),datasets:[{data:me.map(x=>x[1]),backgroundColor:C.ruim,borderRadius:6}]},options:baseOpt({indexAxis:'y',scales:{x:{grid:{color:'#EFE8DA'},ticks:{precision:0}},y:{grid:{display:false}}}})});
+  const con={};perd.filter(o=>o.concorrente&&o.concorrente!=='—').forEach(o=>con[o.concorrente]=(con[o.concorrente]||0)+o.valor);const ce=Object.entries(con).sort((a,b)=>b[1]-a[1]);
+  chart('d4',{type:'bar',data:{labels:ce.map(x=>x[0]),datasets:[{data:ce.map(x=>x[1]),backgroundColor:C.graf,borderRadius:6}]},options:baseOpt({scales:{x:{grid:{display:false}},y:{grid:{color:'#EFE8DA'},border:{display:false},ticks:{callback:v=>brlk(v)}}}})});
+  const seg={},uf={};ps.filter(p=>p.data.startsWith('2026')).forEach(p=>{const c=cli(p.cliente);seg[c.seg]=(seg[c.seg]||0)+p.valor;uf[c.uf]=(uf[c.uf]||0)+p.valor});
+  const se=Object.entries(seg).sort((a,b)=>b[1]-a[1]);
+  chart('d5',{type:'doughnut',data:{labels:se.map(x=>x[0]),datasets:[{data:se.map(x=>x[1]),backgroundColor:[C.azul,C.turq,C.bege,C.azulcl,C.graf,C.alerta],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right'},tooltip:{callbacks:{label:t=>`${t.label}: ${brl(t.raw)}`}}}}});
+  const ue=Object.entries(uf).sort((a,b)=>b[1]-a[1]);
+  chart('d6',{type:'bar',data:{labels:ue.map(x=>x[0]),datasets:[{data:ue.map(x=>x[1]),backgroundColor:C.turq,borderRadius:6}]},options:baseOpt({scales:{x:{grid:{display:false}},y:{grid:{color:'#EFE8DA'},border:{display:false},ticks:{callback:v=>brlk(v)}}}})});
+  const ct={};contatos.filter(k=>cs.some(c=>c.id===k.cliente)).forEach(k=>ct[k.resultado]=(ct[k.resultado]||0)+1);const cte=Object.entries(ct).sort((a,b)=>b[1]-a[1]);
+  chart('d7',{type:'doughnut',data:{labels:cte.map(x=>x[0]),datasets:[{data:cte.map(x=>x[1]),backgroundColor:[C.ok,C.turq,C.azul,C.azulcl,C.bege,C.graf,C.alerta],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right'}}}});
+  const vend=VENDEDORAS.map(v=>{const o=orcs.filter(x=>cli(x.cliente).resp===v&&(x.status==='Aprovado'||x.status==='Perdido'));return o.length?Math.round(o.filter(x=>x.status==='Aprovado').length/o.length*100):0});
+  chart('d8',{type:'bar',data:{labels:VENDEDORAS,datasets:[{data:vend,backgroundColor:C.azul,borderRadius:6}]},options:baseOpt({scales:{x:{grid:{display:false}},y:{grid:{color:'#EFE8DA'},border:{display:false},max:100,ticks:{callback:v=>v+'%'}}}})});
+}
+
+/* ============ ESTRUTURA ============ */
+function vEstrutura(){
+  const mod=[
+   ['Clientes (contas)','Dados cadastrais, segmento, porte (UHs), categoria (estrelas), cidade/UF, vendedora responsável, origem, cliente desde, etapa do funil.'],
+   ['Contatos (pessoas)','Comprador, governança, gerente geral, diretoria: cargo, telefone, WhatsApp, e-mail e quem decide a compra.'],
+   ['Interações','Cada ligação, WhatsApp, e-mail ou visita: canal, resultado do contato, observação, próximo passo e data.'],
+   ['Orçamentos','Itens, quantidades, valor, validade, resultado (aberto, negociação, aprovado, perdido), motivo da perda e concorrente.'],
+   ['Pedidos e compras','Histórico de compras por cliente, ticket médio, frequência, última compra e comparativo ano a ano.'],
+   ['Saúde da conta','Tendência (crescendo, estável, em baixa), risco de inatividade e potencial de crescimento.'],
+   ['Funil de vendas','Prospecção → Contatado → Orçamento enviado → Negociação → Cliente ativo / Perdido.'],
+   ['Dashboards','Faturamento, conversão, motivos de perda, concorrência, segmentos, estados, produtividade por vendedora.']];
+  const extra=['Sazonalidade e ciclo de reposição do enxoval (alta e baixa temporada)','Taxa de ocupação e número de UHs para estimar o potencial de compra','Contrato com fornecedor atual e data de vencimento','Preferências de produto: gramatura, fio, cor, bordado, personalização com logo','Condições comerciais: prazo, frete, tabela e desconto praticado','Amostras enviadas e resultado do teste','Tarefas e lembretes com alertas de atraso','Pesquisa de satisfação e pós-venda','Rede/bandeira e decisor central, quando a compra é centralizada','Origem da oportunidade e campanha, para medir retorno por canal'];
+  return `<div class="top"><div><h1>Estrutura do CRM</h1><p>Como o sistema está organizado e o que ainda vale incluir.</p></div></div>
+  <div class="grid cols2">
+   <div class="card"><h2>Módulos e campos</h2>${mod.map(m=>`<div class="insight"><div><b>${m[0]}</b><div class="sub">${m[1]}</div></div></div>`).join('')}</div>
+   <div class="card"><h2>Campos sugeridos para evoluir</h2><ul class="clean">${extra.map(e=>`<li>${e}</li>`).join('')}</ul>
+    <div class="note" style="margin-top:14px"><b>Importação de PDF:</b> o sistema lê o texto do PDF (não funciona com PDF escaneado como imagem), identifica cliente, CNPJ, contatos, endereço de entrega e itens, e confere os cálculos antes de gravar. Tudo passa por uma tela de revisão. Este protótipo roda com <b>dados fictícios</b>. As alterações (contatos, resultado de orçamento, etapa) valem só durante a visita à página; num CRM real ficariam em banco de dados.</div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Identidade visual aplicada <small>baseada na nova identidade Karsten (2025)</small></h2>
+   <div class="swatches">
+    <div class="sw"><div style="background:#0F4C97"></div><b>Azul</b><small>confiança · #0F4C97</small></div>
+    <div class="sw"><div style="background:#0A2F5E"></div><b>Azul profundo</b><small>apoio · #0A2F5E</small></div>
+    <div class="sw"><div style="background:#1FB1A8"></div><b>Turquesa</b><small>renovação · #1FB1A8</small></div>
+    <div class="sw"><div style="background:#E7DCCB"></div><b>Bege</b><small>conforto · #E7DCCB</small></div>
+    <div class="sw"><div style="background:#FFFFFF"></div><b>Branco</b><small>clareza</small></div>
+    <div class="sw"><div style="background:#2E3438"></div><b>Grafite</b><small>neutralidade · #2E3438</small></div>
+   </div>
+   <p class="sub" style="margin-top:14px">Os significados das cores (azul = confiança, bege = conforto, turquesa = renovação, branco = clareza, grafite = neutralidade) vêm da divulgação da nova identidade da Karsten, em fevereiro de 2025. Os códigos hex, a fonte (DM Sans + Fraunces) e o símbolo "K" deste protótipo são <b>aproximações</b>: troque pelos arquivos oficiais do brand book para a versão final.</p></div>`;
+}
+
+/* ============ IMPORTAÇÃO DE ORÇAMENTO (PDF) ============ */
+const PDFJS_V='3.11.174';
+const UF_LIST=['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
+const ESTADOS={'acre':'AC','alagoas':'AL','amapa':'AP','amazonas':'AM','bahia':'BA','ceara':'CE','distrito federal':'DF','espirito santo':'ES','goias':'GO','maranhao':'MA','mato grosso':'MT','mato grosso do sul':'MS','minas gerais':'MG','para':'PA','paraiba':'PB','parana':'PR','pernambuco':'PE','piaui':'PI','rio de janeiro':'RJ','rio grande do norte':'RN','rio grande do sul':'RS','rondonia':'RO','roraima':'RR','santa catarina':'SC','sao paulo':'SP','sergipe':'SE','tocantins':'TO'};
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---- números no padrão brasileiro ---- */
+function num(s){
+  if(s==null)return null;
+  let t=String(s).replace(/R\$\s*/gi,'').replace(/\s/g,'');
+  if(!/^-?[\d.,]+$/.test(t)||!/\d/.test(t))return null;
+  const lc=t.lastIndexOf(','),ld=t.lastIndexOf('.');
+  if(lc>=0&&ld>=0){t=lc>ld?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'')}
+  else if(lc>=0){t=(t.match(/,/g).length>1)?t.replace(/,/g,''):t.replace(',','.')}
+  else if(ld>=0&&/^-?\d{1,3}(\.\d{3})+$/.test(t)){t=t.replace(/\./g,'')}
+  const v=parseFloat(t);return isNaN(v)?null:v;
+}
+const qtyNum=s=>{const m=String(s||'').match(/-?\d[\d.,]*/);return m?num(m[0]):null};
+const limpaR=s=>String(s||'').replace(/R\$\s*/gi,'').trim();
+const fmtN=(v,min=2,max=2)=>(v==null||isNaN(v))?'':v.toLocaleString('pt-BR',{minimumFractionDigits:min,maximumFractionDigits:max});
+const fmtQ=v=>(v==null||isNaN(v))?'':v.toLocaleString('pt-BR',{maximumFractionDigits:3});
+const brl2=v=>(v==null||isNaN(v))?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+/* ---- leitura do PDF: linhas e células com posição ---- */
+async function lerPdf(file){
+  if(!window.pdfjsLib)throw new Error('Não consegui carregar o leitor de PDF (biblioteca bloqueada ou sem internet).');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFJS_V+'/pdf.worker.min.js';
+  const buf=new Uint8Array(await file.arrayBuffer());
+  let pdf;
+  try{pdf=await pdfjsLib.getDocument({data:buf}).promise}
+  catch(e){throw new Error(e&&e.name==='PasswordException'?'O PDF está protegido por senha.':'Não consegui abrir este arquivo como PDF.')}
+  const linhas=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);const tc=await page.getTextContent();
+    const its=tc.items.filter(i=>i.str&&i.str.trim()!=='').map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||i.height||9}));
+    its.sort((a,b)=>b.y-a.y);
+    const gr=[];
+    its.forEach(it=>{const g=gr.find(g=>Math.abs(g.y-it.y)<=Math.max(2,it.h*.4));if(g)g.its.push(it);else gr.push({y:it.y,its:[it],pg:p})});
+    gr.sort((a,b)=>b.y-a.y).forEach(g=>{
+      g.its.sort((a,b)=>a.x-b.x);
+      const cells=[];let cur=null;
+      g.its.forEach(it=>{
+        const lim=Math.max(4,it.h*.5);
+        if(cur&&it.x-cur.x1<=lim){cur.s+=((it.x-cur.x1>1.2&&!/\s$/.test(cur.s)&&!/^\s/.test(it.s))?' ':'')+it.s;cur.x1=Math.max(cur.x1,it.x+it.w)}
+        else{cur={s:it.s,x0:it.x,x1:it.x+it.w};cells.push(cur)}
+      });
+      cells.forEach(c=>c.s=c.s.replace(/\s+/g,' ').trim());
+      const cs=cells.filter(c=>c.s);
+      if(cs.length)linhas.push({y:g.y,pg:g.pg,h:Math.max(...g.its.map(i=>i.h)),cells:cs});
+    });
+  }
+  const chars=linhas.reduce((s,l)=>s+l.cells.reduce((a,c)=>a+c.s.length,0),0);
+  if(chars<25)throw new Error('Este PDF não tem texto selecionável (parece ser uma imagem digitalizada). Preciso do PDF original gerado pelo sistema, não de uma foto ou scan.');
+  return {linhas,paginas:pdf.numPages};
+}
+
+/* ---- rótulos do cabeçalho ---- */
+const LABELS={
+ ignora:['codigo do cliente','cod. do cliente','cod. cliente','codigo cliente','numero do cliente','inscricao estadual','insc. estadual','insc. est.','inscricao municipal'],
+ razao:['razao social','nome/razao social','nome / razao social','nome do cliente','destinatario','cliente'],
+ fantasia:['nome fantasia','fantasia'],
+ cnpj:['cnpj/cpf','cpf/cnpj','cnpj','cpf'],
+ cidadeuf:['cidade/uf','cidade / uf','cidade - uf'],
+ cidade:['cidade','municipio'],
+ uf:['estado','uf'],
+ email:['e-mail','email','e mail'],
+ telefone:['telefone','fone','tel.','tel','celular','whatsapp'],
+ endEntrega:['endereco de entrega','local de entrega','endereco entrega','entregar em'],
+ endereco:['endereco','logradouro'],
+ cep:['cep'],
+ data:['data de emissao','data do orcamento','data da proposta','emissao','data'],
+ validade:['validade da proposta','validade do orcamento','validade'],
+ pagamento:['condicao de pagamento','condicoes de pagamento','cond. de pagamento','cond. pagamento','forma de pagamento','prazo de pagamento','pagamento'],
+ frete:['tipo de frete','frete'],
+ vendedor:['nome do vendedor','vendedor','vendedora','representante'],
+ prazoEntrega:['prazo de entrega','previsao de entrega','prazo entrega'],
+ obs:['observacoes','observacao','obs.','obs'],
+ dataVisita:['data da visita','data de visita','visita realizada em','data do atendimento'],
+ contatoVisita:['pessoa visitada','visitado','participantes','atendido por','responsavel pela compra','comprador','contato'],
+ cargo:['cargo','funcao'],
+ objetivo:['objetivo da visita','motivo da visita','objetivo','assunto'],
+ resultado:['resultado da visita','status do cliente','resultado','situacao','status'],
+ relato:['relato da visita','relato','relatorio','resumo da visita','descricao da visita','observacoes da visita','anotacoes','comentarios','parecer'],
+ concorrente:['concorrentes','concorrencia','concorrente','fornecedor atual'],
+ produtos:['produtos de interesse','produtos apresentados','interesse em','linha de interesse'],
+ proximo:['proximos passos','proximo passo','acoes combinadas','pendencias','encaminhamento'],
+ retorno:['data de retorno','data do proximo contato','proximo contato','retornar em','nova visita'],
+ potencial:['potencial de compra','volume estimado','previsao de compra'],
+};
+const accRx=a=>a.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&').replace(/ /g,'\\s+').replace(/a/g,'[aáàâãä]').replace(/e/g,'[eéèêë]').replace(/i/g,'[iíìîï]').replace(/o/g,'[oóòôõö]').replace(/u/g,'[uúùûü]').replace(/c/g,'[cç]');
+const ALIASES=[];Object.entries(LABELS).forEach(([f,L])=>L.forEach(a=>ALIASES.push({f,a,rx:new RegExp('^'+accRx(a)+'$','i')})));
+ALIASES.sort((x,y)=>y.a.length-x.a.length);
+const LABEL_SRC='(?<![A-Za-zÀ-ÿ0-9])('+ALIASES.map(x=>accRx(x.a)).join('|')+')\\s*:';
+const labelOf=t=>{const a=ALIASES.find(x=>x.rx.test(t.trim()));return a?a.f:null};
+const labelOnly=t=>{const s=t.trim().replace(/\s*:\s*$/,'');return s?labelOf(s):null};
+
+const notKarsten=v=>!/karsten/i.test(v);
+function ufDe(v){
+  if(!v)return '';
+  const t=v.trim().toUpperCase();if(UF_LIST.includes(t))return t;
+  const e=ESTADOS[sem(v).trim()];if(e)return e;
+  const m=v.match(/(?:^|[\s\-\/,])([A-Za-z]{2})\s*$/);if(m&&UF_LIST.includes(m[1].toUpperCase()))return m[1].toUpperCase();
+  return '';
+}
+function isoData(v){const m=String(v||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''}
+
+function montarCabecalho(L,F){
+  const txtL=L.map(l=>l.cells.map(c=>c.s).join('  '));
+  const full=txtL.join('\n');
+  const first=(f,fn)=>{const a=(F[f]||[]).find(x=>!fn||fn(x.v));return a?a.v:''};
+  const c={};
+  c.razao=first('razao',notKarsten);
+  c.fantasia=first('fantasia',notKarsten);
+  // CNPJs válidos: primeiro os rotulados, depois os demais do texto
+  const cands=[];
+  const addC=(v,li)=>{const m=String(v).match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g)||[];m.forEach(x=>{if(cnpjOk(x)){const f=fmtCnpj(x);if(!cands.some(y=>y.v===f))cands.push({v:f,li,karsten:[li-1,li,li+1].some(k=>txtL[k]&&/karsten/i.test(txtL[k]))})}})};
+  (F.cnpj||[]).forEach(x=>addC(x.v,x.li));
+  L.forEach((ln,li)=>addC(txtL[li],li));
+  cands.sort((a,b)=>a.karsten-b.karsten);
+  c.cnpjs=cands.map(x=>x.v);c.cnpjAmbig=cands.filter(x=>!x.karsten).length;
+  c.cnpj=c.cnpjs[0]||'';
+  const cnpjRot=(F.cnpj||[]).map(x=>x.v)[0]||'';
+  c.cnpjTexto=cnpjRot;
+  // cidade / UF
+  let cid=first('cidade'),uf=ufDe(first('uf'));
+  const cu=first('cidadeuf');
+  if(cu){const m=cu.match(/^(.*?)\s*[\-\/,]\s*([A-Za-z]{2})$/);if(m){if(!cid)cid=m[1].trim();if(!uf&&UF_LIST.includes(m[2].toUpperCase()))uf=m[2].toUpperCase()}else if(!cid)cid=cu}
+  if(cid&&!uf){const m=cid.match(/^(.*?)\s*[\-\/,]\s*([A-Za-z]{2})$/);if(m&&UF_LIST.includes(m[2].toUpperCase())){cid=m[1].trim();uf=m[2].toUpperCase()}}
+  c.cidade=cid;c.uf=uf;
+  // e-mail
+  const emails=[...new Set((full.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g)||[]))];
+  c.emails=emails;
+  c.email=(first('email',v=>/@/.test(v)&&notKarsten(v)).match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/)||[''])[0]||emails.find(notKarsten)||'';
+  // telefone
+  const telRx=/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/;
+  c.telefone=(first('telefone',v=>telRx.test(v)).match(telRx)||[''])[0];
+  c.endEntrega=first('endEntrega');
+  c.endereco=first('endereco');
+  c.cep=first('cep');
+  c.vendedor=first('vendedor');
+  c.pagamento=first('pagamento');
+  c.frete=first('frete');
+  c.prazoEntrega=first('prazoEntrega');
+  c.validade=first('validade');
+  c.obs=first('obs');
+  c.dataTxt=first('data',v=>isoData(v));
+  c.data=isoData(c.dataTxt)||isoData(full.match(/\d{2}\/\d{2}\/\d{4}/)?.[0])||'';
+  const nm=full.match(/(?:or[çc]amento|proposta|cota[çc][ãa]o)\s*(?:comercial\s*)?(?:n[ºo°]\.?|n[úu]mero|#)?\s*[:\-]?\s*(\d[\d.\/\-]{2,})/i);
+  c.numero=nm?nm[1].replace(/[.\-\/]+$/,''):'';
+  return c;
+}
+
+/* ---- tabela de itens ---- */
+const COLDEF=[
+ ['seq',/^(item|it\.?|n[ºo°]\.?|n\.?|seq\.?|sequencia|ord\.?|ordem|#|linha|lin\.?)$/],
+ ['codigo',/^(cod\.?|codigo|cod\. produto|codigo do produto|cod\. item|ref\.?|referencia|sku|artigo)$/],
+ ['produto',/^(produto|descricao|descricao do produto|descricao do item|material|mercadoria|item descricao|produto\/descricao)$/],
+ ['tamanho',/^(tamanho|tam\.?|medida|medidas|dimensao|dimensoes)$/],
+ ['qtd',/^(qtd\.?|qtde\.?|quant\.?|quantidade)$/],
+ ['unit',/^(valor unitario|vlr\.? unitario|vl\.? unitario|vlr\.? unit\.?|valor unit\.?|vl\.? unit\.?|preco unitario|preco unit\.?|unitario|preco|preco liquido|valor liq\.? unit\.?)$/],
+ ['total',/^(valor total|vlr\.? total|vl\.? total|total|total item|total do item|valor)$/],
+ ['un',/^(un\.?|und\.?|unid\.?|unidade|um)$/],
+ ['desc',/^(desc\.?|desconto|% desc\.?|desc\.? ?%|% desconto|desc\. \(%\))$/],
+ ['outro',/^(ipi|% ipi|icms|st|ncm|cor|cfop|peso|vl\.? ipi|valor ipi|%)$/],
+];
+const colOf=t=>{const s=sem(t).replace(/\s+/g,' ').trim();const d=COLDEF.find(([n,rx])=>rx.test(s));return d?d[0]:null};
+function mesclar(ls){
+  for(let k=1;k<ls.length;k++){const a=ls[k-1],b=ls[k];if(!b||b.pg!==a.pg||a.y-b.y>Math.max(a.h,b.h)*2.6)return null}
+  const todas=[];ls.forEach((ln,l)=>ln.cells.forEach(c=>todas.push({...c,l})));
+  todas.sort((x,y)=>(x.x0+x.x1)-(y.x0+y.x1));
+  const out=[];
+  todas.forEach(c=>{
+    const xc=(c.x0+c.x1)/2,g=out.find(o=>Math.abs((o.x0+o.x1)/2-xc)<=45&&!o.ls.includes(c.l));
+    if(g){g.parts.push([c.l,c.s]);g.x0=Math.min(g.x0,c.x0);g.x1=Math.max(g.x1,c.x1);g.ls.push(c.l)}
+    else out.push({x0:c.x0,x1:c.x1,parts:[[c.l,c.s]],ls:[c.l]});
+  });
+  return out.map(o=>({x0:o.x0,x1:o.x1,s:o.parts.sort((p,q)=>p[0]-q[0]).map(p=>p[1]).join(' ')}));
+}
+function colunasDe(cells){
+  const cols=cells.map(c=>({name:colOf(c.s)||'outro',x0:c.x0,x1:c.x1}));
+  return cols.map(c=>({...c,xc:(c.x0+c.x1)/2}));
+}
+const headerOk=cols=>{const n=cols.map(c=>c.name);if(n.filter(x=>x!=='outro').length<3)return false;return n.includes('qtd')&&(n.includes('total')||n.includes('unit'))&&(n.includes('produto')||n.includes('codigo'))};
+function acharCabecalho(L){
+  for(let i=0;i<L.length;i++){
+    let best=null;
+    for(let span=1;span<=3;span++){
+      const cells=span===1?L[i].cells:mesclar(L.slice(i,i+span));
+      if(!cells)break;
+      const cols=colunasDe(cells);
+      if(!headerOk(cols))continue;
+      const rec=new Set(cols.map(c=>c.name).filter(n=>n!=='outro')).size;
+      if(!best||rec>best.rec)best={rec,span,cols:cols.slice().sort((x,y)=>x.xc-y.xc),n:cells.length};
+    }
+    if(best)return {idx:i+best.span-1,cols:best.cols,n:best.n};
+  }
+  return null;
+}
+const ehCabecalho=ln=>colunasDe(ln.cells).length>=3&&headerOk(colunasDe(ln.cells));
+function mapPorPosicao(cells,H){
+  const out={};
+  cells.forEach(c=>{
+    let best=0,bd=1e9;
+    H.cols.forEach((col,i)=>{
+      const d=Math.min(Math.abs(c.x0-col.x0),Math.abs(c.x1-col.x1),Math.abs((c.x0+c.x1)/2-col.xc));
+      if(d<bd){bd=d;best=i}
+    });
+    const k=H.cols[best].name;
+    if(['qtd','unit','total'].includes(k)&&out[k])out['_dup']=true;
+    out[k]=(out[k]&&!['qtd','unit','total'].includes(k)?out[k]+' ':'')+(['qtd','unit','total'].includes(k)&&out[k]?out[k]:c.s);
+  });
+  return out;
+}
+function mapearLinha(ln,H){
+  let cells=ln.cells.filter(c=>!/^R\$$/.test(c.s.trim()));
+  // coluna do nº do item sem título: número pequeno à esquerda da 1ª coluna do cabeçalho
+  const esq=H.cols[0];
+  if(cells.length>1&&/^\d{1,3}$/.test(cells[0].s)&&!H.cols.some(c=>c.name==='seq')&&cells[0].x1<=esq.x0+2&&cells[0].x0<esq.x0-4)cells=cells.slice(1);
+  const valido=r=>qtyNum(r.qtd||'')!=null&&(num(limpaR(r.unit))!=null||num(limpaR(r.total))!=null);
+  if(cells.length===H.cols.length){
+    const o={};cells.forEach((c,i)=>{const k=H.cols[i].name;o[k]=(o[k]?o[k]+' ':'')+c.s});
+    if(valido(o))return o;
+  }
+  return mapPorPosicao(cells,H);
+}
+const COD_RX='[A-Za-z0-9][A-Za-z0-9.\\-\\/]*\\d[A-Za-z0-9.\\-\\/]*';
+const TAMW='(?:super king|king size|queen size|solteiro|casal|queen|king|viuva|extra)';
+function sepTam(prod){
+  let m=prod.match(new RegExp('^(.*?)\\s+(\\d{2,3}\\s*[xX×]\\s*\\d{2,3}(?:\\s*(?:cm|m))?(?:\\s+'+TAMW+')?)\\s*$','i'));
+  if(m&&m[1].trim())return {prod:m[1].trim(),tam:m[2].trim()};
+  m=prod.match(new RegExp('^(.*?)\\s+('+TAMW+')\\s*$','i'));
+  if(m&&m[1].trim().length>8)return {prod:m[1].trim(),tam:m[2].trim()};
+  return null;
+}
+function refinarItem(it){
+  const nota=[];let cod=it.cod,prod=it.prod;
+  const reAll=new RegExp('^(\\d{1,3})\\s+('+COD_RX+')\\s+(.+)$'),reCod=new RegExp('^\\d{1,3}\\s+('+COD_RX+')$');
+  if(!cod&&prod){const m=prod.match(reAll);if(m){cod=m[2];prod=m[3];nota.push('código separado do nome')}}
+  else if(cod&&!prod){const m=cod.match(reAll);if(m){cod=m[2];prod=m[3];nota.push('código separado do nome')}}
+  else if(cod){const m=cod.match(reCod);if(m){cod=m[1];nota.push('nº do item retirado do código')}}
+  if(!it.tam&&prod){const m=sepTam(prod);if(m){prod=m.prod;it.tam=m.tam;nota.push('tamanho separado do nome')}}
+  it.cod=cod;it.prod=prod;it.ajuste=nota.join('; ');
+}
+function acharItens(L){
+  const H=acharCabecalho(L);
+  const itens=[];const usados=new Set();let hdr=!!H;const rej=[];
+  const FIM=/^(sub)?total\b|^valor total|^total geral|^observa|^condic|^assinatura|^obs\b|^valor dos produtos|^forma de pagamento/;
+  const regItem=(o,ln,i)=>{
+    const q=qtyNum(o.qtd||''),u=num(limpaR(o.unit)),t=num(limpaR(o.total));
+    const it={cod:(o.codigo||'').trim(),prod:(o.produto||'').trim(),tam:(o.tamanho||'').trim(),qtd:q,unit:u,total:t,calc:'',pg:ln.pg,y:ln.y,h:ln.h};
+    refinarItem(it);
+    if(u==null&&q){it.unit=Math.round(t/q*10000)/10000;it.calc='unitário calculado'}
+    if(t==null&&u!=null){it.total=Math.round(q*u*100)/100;it.calc='total calculado'}
+    itens.push(it);usados.add(i);return it;
+  };
+  if(H){
+    let ult=null;
+    for(let i=H.idx+1;i<L.length;i++){
+      const ln=L[i];
+      if(ehCabecalho(ln)){ult=null;continue}
+      const txt=sem(ln.cells.map(c=>c.s).join(' ')).trim();
+      if(FIM.test(txt)){ult=null;continue}
+      const r=mapearLinha(ln,H);
+      const q=qtyNum(r.qtd||''),u=num(limpaR(r.unit)),t=num(limpaR(r.total));
+      const temTexto=((r.produto||'')+(r.codigo||'')).trim().length>0;
+      if(q!=null&&(u!=null||t!=null)&&temTexto){ult=regItem(r,ln,i)}
+      else if(ult&&ln.pg===ult.pg&&ult.y-ln.y<=Math.max(ln.h,9)*2.4&&!/\d/.test((r.qtd||'')+(r.unit||'')+(r.total||''))&&!/pagina|www\.|karsten s\.?a/.test(txt)){
+        if(r.produto)ult.prod=(ult.prod+' '+r.produto).trim();
+        if(r.tamanho)ult.tam=(ult.tam+' '+r.tamanho).trim();
+        if(r.codigo)ult.cod=(ult.cod+' '+r.codigo).trim();
+        ult.y=ln.y;usados.add(i);
+      }else{
+        ult=null;
+        if(ln.cells.filter(c=>num(limpaR(c.s))!=null).length>=3)rej.push(ln.cells.map(c=>c.s).join(' | '));
+      }
+    }
+  }
+  if(!itens.length){
+    // sem cabeçalho reconhecido: procura linhas "texto … qtd  unit  total" que fecham a conta
+    hdr=false;
+    L.forEach((ln,i)=>{
+      const cs=ln.cells.filter(c=>!/^R\$$/.test(c.s.trim()));
+      const nums=[];for(let k=cs.length-1;k>=0&&nums.length<3;k--){const v=num(limpaR(cs[k].s));if(v==null&&!/^[A-Za-z]{1,3}\.?$/.test(cs[k].s))break;if(v!=null)nums.unshift({v,k})}
+      if(nums.length<3)return;
+      const [q,u,t]=nums.map(x=>x.v);
+      if(Math.abs(q*u-t)>Math.max(0.02,q*0.005))return;
+      const txt=cs.slice(0,nums[0].k).map(c=>c.s);if(!txt.length)return;
+      let cod='';if(txt.length>1&&/^[A-Za-z0-9.\-\/]{3,16}$/.test(txt[0])&&/\d/.test(txt[0]))cod=txt.shift();
+      itens.push({cod,prod:txt.join(' '),tam:'',qtd:q,unit:u,total:t,calc:'colunas deduzidas',pg:ln.pg,y:ln.y,h:ln.h});usados.add(i);
+    });
+  }
+  return {itens,usados,hdr,rej};
+}
+function acharTotais(L,usados){
+  let doc=null,sub=null;
+  const rx=/^(valor total(?: do orcamento| da proposta| geral| dos produtos)?|total geral|total do orcamento|total da proposta|total liquido|total a pagar|total dos produtos|total de produtos|subtotal|total)\s*:?\s*(?:r\$\s*)?(-?[\d.,]+)?$/;
+  L.forEach((ln,i)=>{
+    if(usados.has(i))return;
+    ln.cells.forEach((c,ci)=>{
+      const m=sem(c.s).trim().match(rx);if(!m)return;
+      let v=m[2]?num(m[2]):null;
+      if(v==null){for(let k=ci+1;k<ln.cells.length;k++){const x=num(limpaR(ln.cells[k].s));if(x!=null){v=x;break}}}
+      if(v==null)return;
+      const lab=m[1];
+      if(/sub|produtos/.test(lab))sub=v;else doc=v;
+    });
+  });
+  return {doc,sub};
+}
+
+/* ---- valores ao lado do rótulo (com posição) ---- */
+const MULTI=new Set(['relato','obs','proximo','produtos','objetivo','concorrente','resultado','endEntrega']);
+function vizinhoPos(L,li,ci){
+  const ln=L[li],c=ln.cells[ci];
+  const dir=ln.cells[ci+1];
+  if(dir&&!labelOnly(dir.s)&&!new RegExp(LABEL_SRC,'i').test(dir.s))return {s:dir.s,li,x0:dir.x0};
+  for(let k=1;k<=2;k++){
+    const nx=L[li+k];if(!nx||nx.pg!==ln.pg||ln.y-nx.y>ln.h*3.2)continue;
+    const cand=nx.cells.find(d=>Math.abs(d.x0-c.x0)<30||(d.x0<=c.x1&&d.x1>=c.x0));
+    if(cand&&!labelOnly(cand.s)&&!new RegExp(LABEL_SRC,'i').test(cand.s))return {s:cand.s,li:li+k,x0:cand.x0};
+  }
+  return {s:'',li,x0:c.x0};
+}
+const vizinho=(L,li,ci)=>vizinhoPos(L,li,ci).s;
+function continuar(L,li,x0,base){
+  let v=base,prev=L[li];
+  for(let j=li+1;j<L.length;j++){
+    const ln=L[j];
+    if(ln.pg!==prev.pg||prev.y-ln.y>Math.max(ln.h,prev.h)*2.3)break;
+    if(ln.cells.length>1||Math.abs(ln.cells[0].x0-x0)>10)break;
+    const t=ln.cells[0].s;
+    if(new RegExp(LABEL_SRC,'i').test(t)||labelOnly(t))break;
+    v+=' '+t;prev=ln;
+  }
+  return v;
+}
+function extrairCampos(L){
+  const F={};
+  const add=(f,v,li)=>{v=String(v||'').replace(/\s+/g,' ').trim();if(!v||f==='ignora')return;(F[f]=F[f]||[]).push({v,li})};
+  L.forEach((ln,li)=>ln.cells.forEach((c,ci)=>{
+    const ms=[...c.s.matchAll(new RegExp(LABEL_SRC,'gi'))];
+    if(ms.length){
+      ms.forEach((m,k)=>{
+        const lab=labelOf(m[1]);if(!lab)return;
+        const ini=m.index+m[0].length,fim=k+1<ms.length?ms[k+1].index:c.s.length;
+        let v=c.s.slice(ini,fim).trim(),pos={li,x0:c.x0};
+        if(!v){const z=vizinhoPos(L,li,ci);v=z.s;pos=z}
+        if(v&&MULTI.has(lab)&&k===ms.length-1)v=continuar(L,pos.li,pos.x0,v);
+        add(lab,v,li);
+      });
+    }else{
+      const lab=labelOnly(c.s);
+      if(lab){const z=vizinhoPos(L,li,ci);let v=z.s;if(v&&MULTI.has(lab))v=continuar(L,z.li,z.x0,v);add(lab,v,li)}
+    }
+  }));
+  return F;
+}
+
+/* ---- funil: etapa e histórico ---- */
+function setEtapa(c,et,motivo){
+  if(!et||c.etapa===et)return;
+  c.hist=c.hist||[];c.hist.push({data:TODAY,de:c.etapa,para:et,motivo:motivo||''});
+  c.etapa=et;c.userEdit=true;
+}
+const PASSOS_F=['Prospecção','Contatado','Orçamento enviado','Negociação','Cliente ativo'];
+function stepperF(c){
+  const idx=PASSOS_F.indexOf(c.etapa),perdido=c.etapa==='Perdido';
+  return `<div class="stepper">${PASSOS_F.map((p,i)=>`<div class="st ${!perdido&&i<idx?'done':''} ${!perdido&&i===idx?'now':''}"><i>${!perdido&&i<idx?'✓':i+1}</i><span>${p}</span></div>`).join('')}${perdido?'<div class="st lostb"><i>✗</i><span>Perdido</span></div>':''}</div>`;
+}
+
+/* ---- inteligência do relatório de visita ---- */
+function mapResultado(t){
+  const s=sem(t);
+  if(/fez pedido|pedido (fechado|realizado|confirmado)|fechou (o )?pedido|venda realizada|fechamos/.test(s))return 'Fez pedido';
+  if(/solicit\w* (or[cç]amento|proposta|cota)|pediu (or[cç]amento|proposta|cota)|enviar (or[cç]amento|proposta)|encaminhar (or[cç]amento|proposta)/.test(s))return 'Pediu orçamento';
+  if(/sem (interesse|demanda|necessidade)|nao (tem|possui|ha) (interesse|demanda|necessidade)|estoque (cheio|abastecido|ok)|abastecid/.test(s))return 'Atendeu – sem demanda agora';
+  if(/retornar|reagendar|voltar a|nova visita|agendar/.test(s))return 'Retornar depois';
+  if(/interess|positiv|receptiv|amostra|apresent/.test(s))return 'Atendeu – tem interesse';
+  return 'Visita realizada';
+}
+function sugerirEtapa(t,atual){
+  const s=sem(t);
+  const ordem=e=>ETAPAS.indexOf(e);
+  let sug=null,mot='';
+  const t1=(rx,et,m)=>{if(!sug&&rx.test(s)){sug=et;mot=m}};
+  t1(/optou pel[ao] concorrente|fechou com (o )?concorrente|perdemos|desistiu|sem interesse|nao tem interesse|nao (vai|ira) comprar/,'Perdido','o relatório indica perda ou falta de interesse');
+  t1(/fez pedido|pedido (fechado|realizado|confirmado)|venda realizada|fechamos/,'Cliente ativo','o relatório indica pedido ou venda realizada');
+  t1(/negocia|contraproposta|ajuste de pre[cç]o|condi[cç][oõ]es comerciais|desconto|aprovar? or[cç]amento|aguardando aprova/,'Negociação','o relatório indica negociação em andamento');
+  t1(/or[cç]amento|proposta|cota[cç][aã]o/,'Orçamento enviado','o relatório menciona orçamento/proposta');
+  t1(/interess|apresent|visita|amostra|retornar|contato/,'Contatado','houve contato/visita com o cliente');
+  if(!sug)return {etapa:atual,motivo:'nada no relatório indica mudança de etapa'};
+  if(sug==='Perdido'||sug==='Cliente ativo')return {etapa:sug,motivo:mot};
+  if(atual==='Cliente ativo')return {etapa:atual,motivo:'cliente já é ativo'};
+  if(atual==='Perdido')return {etapa:sug==='Contatado'?atual:sug,motivo:mot};
+  return {etapa:ordem(sug)>ordem(atual)?sug:atual,motivo:ordem(sug)>ordem(atual)?mot:'etapa atual já é igual ou mais avançada'};
+}
+function montarVisita(L,F,c,texto){
+  const first=f=>{const a=(F[f]||[])[0];return a?a.v:''};
+  const v={};
+  v.dataVisita=isoData(first('dataVisita'))||isoData(first('data'))||c.data||'';
+  v.representante=first('vendedor');
+  v.contato=first('contatoVisita');v.cargo=first('cargo');v.objetivo=first('objetivo');
+  v.resultadoTxt=first('resultado');
+  v.relato=first('relato')||first('obs');
+  v.concorrente=first('concorrente');v.produtos=first('produtos');v.potencial=first('potencial');
+  let prox=first('proximo');const ret=first('retorno');
+  v.retorno=isoData(ret);
+  if(ret&&!v.retorno)prox=(prox?prox+' — ':'')+'retorno: '+ret;
+  v.proximo=prox;
+  v.relatoAuto=false;
+  if(!v.relato){v.relato=texto.length>1500?texto.slice(0,1500)+'…':texto;v.relatoAuto=true}
+  v.resultado=mapResultado(v.resultadoTxt+' '+v.relato+' '+v.proximo);
+  v.etapa='';v.etapaManual=false;
+  return v;
+}
+function etapaSugerida(e){
+  const v=e.dados.v,base=e.sel==='novo'?'Prospecção':cli(+e.sel).etapa;
+  const r=sugerirEtapa([v.resultadoTxt,v.relato,v.proximo,v.objetivo].join(' '),base);
+  if(e.sel==='novo'&&ETAPAS.indexOf(r.etapa)<1)r.etapa='Contatado';
+  return {...r,base};
+}
+
+/* ---- checagem do vínculo com cliente (usada pelas revisões) ---- */
+function checkCliente(e){
+  const c=e.dados.c;
+  if(e.sel==='novo'){
+    const par=sugerir(c).filter(x=>x.score>=.8);
+    if(par.length)return ['av',`Já existe um cliente parecido: <b>${esc(par[0].k.nome)}</b> (${par[0].motivo}). Confirme se é realmente um cliente novo.`];
+    return ['ok','Será cadastrado como <b>novo cliente</b>.'];
+  }
+  const k=cli(+e.sel),p=pontuar(c,k);
+  if(p.score===1&&p.motivo==='CNPJ idêntico')return ['ok',`Cliente vinculado por <b>CNPJ idêntico</b>: ${esc(k.nome)}.`];
+  if(p.cnpjDif)return ['av',`O CNPJ do documento é <b>diferente</b> do CNPJ cadastrado de ${esc(k.nome)}.`];
+  if(p.score>=.7)return ['ok',`Cliente vinculado por <b>nome</b>: ${esc(k.nome)} (${p.motivo}).`];
+  return ['av',`O nome no documento (“${esc(c.razao||'—')}”) <b>não bate</b> com ${esc(k.nome)} (${p.motivo}).`];
+}
+function criarClienteDe(d,etapa,motivo){
+  const c0=d.c;
+  const c={id:Math.max(...clientes.map(x=>x.id))+1,nome:c0.razao.trim(),razao:c0.razao.trim(),cnpj:c0.cnpj||'',email:c0.email||'',telefone:c0.telefone||'',endereco:c0.endEntrega||c0.endereco||'',
+    seg:'Hotel',cidade:c0.cidade||'—',uf:c0.uf||'—',quartos:0,cat:'Sem classificação',perfil:'novo',fator:1,etapa,resp:VENDEDORAS[0],origem:ORIGENS[0],comprador:(d.v&&d.v.contato)||'—',cargo:(d.v&&d.v.cargo)||'Compras',notas:'',desde:null,user:true,hist:[{data:TODAY,de:'',para:etapa,motivo:motivo||'Cadastro'}]};
+  clientes.push(c);return c;
+}
+function completarCliente(c,c0){
+  [['razao','razao'],['cnpj','cnpj'],['email','email'],['telefone','telefone']].forEach(([a,b])=>{if(!c[b]&&c0[a])c[b]=c0[a]});
+  if(!c.endereco&&(c0.endEntrega||c0.endereco))c.endereco=c0.endEntrega||c0.endereco;
+  if((!c.cidade||c.cidade==='—')&&c0.cidade)c.cidade=c0.cidade;
+  if((!c.uf||c.uf==='—')&&c0.uf)c.uf=c0.uf;
+  c.userEdit=true;
+}
+
+/* ---- análise de PDF (orçamento ou relatório de visita) ---- */
+async function analisarPdf(file,setStep,tipoForc,clienteId){
+  await setStep(0);
+  const {linhas,paginas}=await lerPdf(file);
+  await setStep(1);
+  const F=extrairCampos(linhas),c=montarCabecalho(linhas,F);
+  const texto=linhas.map(l=>l.cells.map(x=>x.s).join('  ')).join('\n');
+  await setStep(2);
+  const it=acharItens(linhas);
+  let tipo=tipoForc&&tipoForc!=='auto'?tipoForc:null;
+  if(!tipo){
+    const temVisita=/visita/.test(sem(texto));
+    tipo=(it.itens.length&&it.hdr)?'orcamento':temVisita?'visita':it.itens.length?'orcamento':null;
+  }
+  if(!tipo)throw new Error('Não consegui identificar se este PDF é um orçamento ou um relatório de visita. Use o botão Importar e escolha o tipo do documento.');
+  await setStep(3);
+  let dados;
+  if(tipo==='orcamento'){const tot=acharTotais(linhas,it.usados);dados={c,itens:it.itens,docTotal:tot.doc,subTotal:tot.sub,hdr:it.hdr,paginas,rej:it.rej}}
+  else dados={c,v:montarVisita(linhas,F,c,texto),paginas,hdr:true,texto};
+  await setStep(4);
+  const cands=sugerir(c);let sel='novo';
+  if(clienteId)sel=String(clienteId);
+  else if(cands.length&&(cands[0].motivo==='CNPJ idêntico'||cands[0].score>=.85))sel=String(cands[0].k.id);
+  return {nome:file.name,tipo,dados,cands,sel};
+}
+
+/* ---- planilhas (Excel / CSV) ---- */
+const COLSYN={
+ cliente:['cliente','razao social','nome','nome do cliente','empresa','hotel','nome/razao social','nome fantasia'],
+ cnpj:['cnpj','cnpj/cpf','cpf/cnpj'],
+ cidade:['cidade','municipio'],uf:['uf','estado'],email:['e-mail','email','e mail'],
+ telefone:['telefone','fone','celular','whatsapp','tel'],endereco:['endereco','endereco de entrega','logradouro'],
+ segmento:['segmento','tipo de cliente'],quartos:['quartos','uhs','n de quartos','numero de quartos','n quartos'],
+ resp:['responsavel','vendedora responsavel','carteira de'],
+ data:['data','data da visita','data de visita','data do contato'],
+ representante:['representante','visitado por','rep.','vendedor','vendedora'],
+ contato:['contato','pessoa visitada','comprador','nome do contato','falou com'],
+ resultado:['resultado','resultado da visita','resultado do contato','status'],
+ relato:['relato','relatorio','relatorio de visita','observacoes','observacao','obs','resumo','descricao','anotacoes','comentarios'],
+ proximo:['proximo passo','proximos passos','acao','proxima acao'],
+ retorno:['data de retorno','proximo contato','retorno','data do proximo contato'],
+ etapa:['etapa','etapa do funil','funil','fase'],
+ concorrente:['concorrente','concorrencia'],produtos:['produtos','produtos de interesse','interesse'],
+ canal:['canal','tipo de contato']
+};
+const normCab=s=>sem(s).replace(/[^a-z0-9\/ .\-]/g,'').replace(/\s+/g,' ').trim().replace(/\.$/,'');
+function campoDeCab(s){const t=normCab(s);if(!t)return null;for(const [f,L] of Object.entries(COLSYN))if(L.includes(t))return f;return null}
+function txtCell(v){
+  if(v==null)return '';
+  if(v instanceof Date){const d=new Date(v.getTime()+12*3600e3);return `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`}
+  return String(v).trim();
+}
+function dataCell(v){
+  const t=txtCell(v);
+  const m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return `${m[1]}-${m[2]}-${m[3]}`;
+  const b=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if(b){const y=b[3].length===2?'20'+b[3]:b[3];return `${y}-${b[2].padStart(2,'0')}-${b[1].padStart(2,'0')}`}
+  return '';
+}
+function normCnpjCell(v){
+  let d=soDig(txtCell(v));if(!d)return '';
+  if(d.length===13)d='0'+d;
+  return d.length===14?fmtCnpj(d):txtCell(v);
+}
+async function lerPlanilha(file){
+  if(!window.XLSX)throw new Error('Não consegui carregar o leitor de planilhas (biblioteca bloqueada ou sem internet).');
+  const buf=await file.arrayBuffer();
+  let wb;
+  try{
+    if(/\.csv$/i.test(file.name)){
+      let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}
+      wb=XLSX.read(txt,{type:'string',cellDates:true,FS:(txt.split('\n')[0].split(';').length>txt.split('\n')[0].split(',').length)?';':','});
+    }else wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true});
+  }catch(e){throw new Error('Não consegui abrir esta planilha.')}
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  return {rows,aba:wb.SheetNames[0]};
+}
+async function analisarPlanilha(file,setStep,tipoForc){
+  await setStep(0);
+  const {rows,aba}=await lerPlanilha(file);
+  await setStep(1);
+  let hi=-1,map=null;
+  for(let i=0;i<Math.min(rows.length,12);i++){
+    const m=rows[i].map(campoDeCab);
+    if(m.filter(Boolean).length>=2&&m.includes('cliente')){hi=i;map=m;break}
+  }
+  if(hi<0)throw new Error('Não encontrei a linha de títulos da planilha. A primeira coluna precisa ter títulos como “Cliente”, “CNPJ”, “Cidade”, “Data”, “Resultado”.');
+  await setStep(2);
+  const objs=[];
+  for(let i=hi+1;i<rows.length;i++){
+    const o={};let any=false;
+    rows[i].forEach((v,k)=>{const f=map[k];if(f&&o[f]==null&&txtCell(v)!==''){o[f]=v;any=true}});
+    if(any)objs.push(o);
+  }
+  if(!objs.length)throw new Error('A planilha não tem linhas de dados abaixo dos títulos.');
+  const campos=new Set(map.filter(Boolean));
+  let tipo=tipoForc&&tipoForc!=='auto'?tipoForc:null;
+  if(!tipo||tipo==='orcamento'||tipo==='visita'){
+    const temVis=campos.has('data')&&(campos.has('relato')||campos.has('resultado')||campos.has('representante')||campos.has('proximo'));
+    tipo=temVis?'visitas':'clientes';
+  }
+  await setStep(3);
+  const d={tipo,objs,campos:[...campos],aba,aplicarEtapa:true};
+  construirLinhas(d);
+  await setStep(4);
+  return d;
+}
+function construirLinhas(d){
+  const grupos=new Map();
+  d.rows=d.objs.map((o,i)=>{
+    const nome=txtCell(o.cliente),cnpj=normCnpjCell(o.cnpj);
+    const r={i,nome,cnpj,cidade:txtCell(o.cidade),uf:ufDe(txtCell(o.uf)),email:txtCell(o.email),telefone:txtCell(o.telefone),endereco:txtCell(o.endereco),
+      seg:txtCell(o.segmento),quartos:parseInt(txtCell(o.quartos))||0,resp:txtCell(o.resp)||txtCell(o.representante),av:[],bloq:[],sel:'ign'};
+    if(!nome&&!cnpj)r.bloq.push('Sem nome do cliente.');
+    if(cnpj&&!cnpjOk(cnpj))r.av.push('CNPJ inválido');
+    if(d.tipo==='visitas'){
+      r.data=dataCell(o.data);r.rep=txtCell(o.representante);r.contato=txtCell(o.contato);r.resTxt=txtCell(o.resultado);
+      r.relato=txtCell(o.relato);r.proximo=txtCell(o.proximo);r.retorno=dataCell(o.retorno);r.conc=txtCell(o.concorrente);r.prod=txtCell(o.produtos);
+      r.canal=CANAIS.find(x=>sem(x)===sem(txtCell(o.canal)))||'Visita';
+      r.etapaCol=ETAPAS.find(x=>sem(x)===sem(txtCell(o.etapa)))||'';
+      if(!r.data)r.bloq.push('Data inválida ou vazia.');
+      r.resultado=mapResultado(r.resTxt+' '+r.relato+' '+r.proximo);
+    }
+    r.cands=sugerir({razao:nome,fantasia:'',cnpj,cnpjs:cnpj?[cnpj]:[]});
+    r.key=(cnpj&&cnpjOk(cnpj)?soDig(cnpj):normNome(nome))||('l'+i);
+    if(!r.bloq.length){
+      const t=r.cands[0];
+      if(t&&(t.motivo==='CNPJ idêntico'||t.score>=.9))r.sel=String(t.k.id);
+      else{
+        const key=r.key;
+        if(!grupos.has(key))grupos.set(key,i);
+        r.sel='n:'+key;
+        if(t&&t.score>=.6)r.av.push(`Parecido com ${t.k.nome} (${Math.round(t.score*100)}%): confira o vínculo`);
+      }
+    }
+    return r;
+  });
+  d.grupos=grupos;
+}
+
+/* ---- análise completa ---- */
+async function analisar(file,setStep){
+  await setStep(0);
+  const {linhas,paginas}=await lerPdf(file);
+  await setStep(1);
+  const F=extrairCampos(linhas);
+  const c=montarCabecalho(linhas,F);
+  await setStep(2);
+  const {itens,usados,hdr,rej}=acharItens(linhas);
+  const tot=acharTotais(linhas,usados);
+  await setStep(3);
+  const dados={c,itens,docTotal:tot.doc,subTotal:tot.sub,hdr,paginas,rej};
+  await setStep(4);
+  return dados;
+}
+
+/* ---- vinculação com clientes ---- */
+const STOP=new Set(['ltda','me','epp','eireli','sa','s','a','cia','de','da','do','dos','das','e','the']);
+const normNome=s=>sem(s).replace(/[^a-z0-9]+/g,' ').split(' ').filter(t=>t&&!STOP.has(t)).join(' ');
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function similar(a,b){
+  const A=normNome(a),B=normNome(b);if(!A||!B)return 0;if(A===B)return 1;
+  const ta=new Set(A.split(' ')),tb=new Set(B.split(' '));
+  const inter=[...ta].filter(x=>tb.has(x)).length;
+  const jac=inter/new Set([...ta,...tb]).size,cont=inter/Math.min(ta.size,tb.size);
+  const lv=1-lev(A,B)/Math.max(A.length,B.length);
+  return Math.max(jac,cont*.9,lv);
+}
+function pontuar(c,k){
+  const cnpjs=(c.cnpjs&&c.cnpjs.length?c.cnpjs:[c.cnpj]).filter(Boolean).map(soDig);
+  const kc=soDig(k.cnpj);
+  if(kc&&cnpjs.includes(kc))return {score:1,motivo:'CNPJ idêntico'};
+  const s=Math.max(similar(c.razao,k.razao),similar(c.razao,k.nome),similar(c.fantasia,k.nome),similar(c.fantasia,k.razao));
+  return {score:s,motivo:'nome '+Math.round(s*100)+'% parecido',cnpjDif:!!(kc&&cnpjs.length)};
+}
+function sugerir(c){
+  return clientes.map(k=>({k,...pontuar(c,k)})).filter(x=>x.score>=.45).sort((a,b)=>b.score-a.score).slice(0,5);
+}
+
+/* ---- conferência ---- */
+function conferir(e){
+  const d=e.dados,c=d.c,ok=[],av=[],bloq=[],inf=[];
+  const push=(t,txt)=>(t===true?ok:av).push(txt);
+  if(!d.itens.length)bloq.push('Nenhum item foi lido. Adicione os itens manualmente ou me envie o PDF para ajustar a leitura.');
+  // cliente
+  if(e.sel==='novo'){
+    if(!(c.razao||'').trim())bloq.push('Informe a razão social para cadastrar o cliente.');
+    const par=sugerir(c).filter(x=>x.score>=.8);
+    if(par.length)push(false,`Já existe um cliente parecido: <b>${esc(par[0].k.nome)}</b> (${par[0].motivo}). Confirme se é realmente um cliente novo.`);
+    else push(true,'Será cadastrado como <b>novo cliente</b>.');
+  }else{
+    const k=cli(+e.sel),p=pontuar(c,k);
+    if(p.score===1&&p.motivo==='CNPJ idêntico')push(true,`Cliente vinculado por <b>CNPJ idêntico</b>: ${esc(k.nome)}.`);
+    else if(p.cnpjDif)push(false,`O CNPJ do PDF é <b>diferente</b> do CNPJ cadastrado de ${esc(k.nome)}.`);
+    else if(p.score>=.7)push(true,`Cliente vinculado por <b>nome</b>: ${esc(k.nome)} (${p.motivo}).`);
+    else push(false,`O nome do PDF (“${esc(c.razao||'—')}”) <b>não bate</b> com ${esc(k.nome)} (${p.motivo}).`);
+  }
+  // CNPJ
+  const cj=soDig(c.cnpj);
+  if(!cj)push(false,'CNPJ não encontrado no PDF.');
+  else if(!cnpjOk(cj))push(false,'O CNPJ informado <b>não é válido</b> (dígitos verificadores não conferem).');
+  else push(true,'CNPJ válido (dígitos verificadores conferem).');
+  if((c.cnpjAmbig||0)>1)push(false,`O PDF tem mais de um CNPJ válido que não parece ser da Karsten (${c.cnpjs.map(fmtCnpj).join(', ')}). Confirme qual é o do cliente.`);
+  // itens
+  const n=d.itens.length;
+  if(n){
+    push(true,`<b>${n}</b> ${n===1?'item lido':'itens lidos'} em ${d.paginas} ${d.paginas===1?'página':'páginas'}.`);
+    if(!d.hdr)push(false,'Não reconheci o cabeçalho da tabela; as colunas foram <b>deduzidas</b>. Confira os itens.');
+    const div=[];d.itens.forEach((it,i)=>{
+      const q=it.qtd,u=it.unit,t=it.total;
+      if(it.calc||[q,u,t].some(v=>v==null||isNaN(v))||!(it.prod||'').trim()){div.push(i+1);return}
+      if(Math.abs(q*u-t)>Math.max(0.011,q*0.005))div.push(i+1);
+    });
+    e.divItens=new Set(div.map(x=>x-1));
+    if(div.length)push(false,`Item ${div.join(', ')}: quantidade × unitário <b>não fecha</b> com o total, há campo vazio ou o valor não foi lido do PDF.`);
+    else push(true,'Em todos os itens, quantidade × valor unitário = valor total.');
+    if(d.rej&&d.rej.length)push(false,`${d.rej.length} ${d.rej.length===1?'linha com números não foi reconhecida como item':'linhas com números não foram reconhecidas como item'}: <i>${d.rej.slice(0,3).map(esc).join(' • ')}</i>. Adicione manualmente se for um produto.`);
+    const aj=d.itens.map((it,i)=>it.ajuste?i+1:null).filter(Boolean);
+    if(aj.length)inf.push(`Ajuste automático de texto nos itens ${aj.join(', ')}: nº do item, código e tamanho foram separados do nome do produto. Confira as colunas Código, Produto e Tamanho.`);
+    const calc=d.itens.map((it,i)=>it.calc?`${i+1} (${it.calc})`:null).filter(Boolean);
+    if(calc.length)push(false,`Valores calculados por mim, não lidos do PDF: item ${calc.join(', ')}.`);
+    const soma=Math.round(sum(d.itens.map(i=>+i.total||0))*100)/100;
+    d.soma=soma;
+    if(d.docTotal!=null){
+      const df=Math.round((d.docTotal-soma)*100)/100;
+      if(Math.abs(df)<=0.05)push(true,`Soma dos itens (${brl2(soma)}) = total do orçamento no PDF (${brl2(d.docTotal)}).`);
+      else push(false,`Soma dos itens (${brl2(soma)}) difere do total do PDF (${brl2(d.docTotal)}) em <b>${brl2(Math.abs(df))}</b>. Pode ser frete, desconto ou imposto fora dos itens — ou um item não lido.`);
+    }else push(false,`Não encontrei o <b>total do orçamento</b> no PDF; usarei a soma dos itens (${brl2(soma)}).`);
+  }
+  // duplicado
+  const cid=e.sel==='novo'?null:+e.sel;
+  if(cid&&c.numero&&orcs.some(o=>o.cliente===cid&&o.numero&&String(o.numero)===String(c.numero)))push(false,`Já existe um orçamento nº ${esc(c.numero)} para este cliente (possível importação repetida).`);
+  return {ok,av,bloq,inf};
+}
+
+/* ---- tela de carregamento ---- */
+const PASSOS=['Lendo o arquivo','Identificando o tipo de documento e o cliente','Extraindo itens e informações','Conferindo cálculos e dados','Vinculando ao cliente e ao funil'];
+function loaderHtml(nome,passo,sub){
+  return `<div class="ld-box">
+   <svg class="ld-k" width="92" height="92" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#1FB1A8"/><path class="kdraw" d="M13 9v22M13 20.5 25.5 9M17.5 17 27 31" stroke="#0A2F5E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+   <div class="ld-brand">Karsten <small>HOTELARIA</small></div>
+   <h2>Lendo o documento…</h2>
+   <div class="ld-file">${esc(nome)}${sub?` · <span>${esc(sub)}</span>`:''}</div>
+   <div class="ld-bar"><span style="width:${Math.round((passo+1)/PASSOS.length*100)}%"></span></div>
+   <ul class="ld-steps">${PASSOS.map((p,i)=>`<li class="${i<passo?'done':i===passo?'now':''}"><i>${i<passo?'✓':''}</i>${p}</li>`).join('')}</ul>
+   <p class="ld-foot">Cada valor lido é conferido antes de entrar no CRM.</p></div>`;
+}
+async function processarArquivos(files,clienteId,tipoForc){
+  const ehPlan=f=>/\.(xlsx|xls|csv)$/i.test(f.name);
+  files=[...files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'||ehPlan(f));
+  if(!files.length){toast('Selecione arquivos PDF, Excel ou CSV.');return}
+  const L=$('#loader');L.classList.add('on');
+  const fila=[];
+  for(let n=0;n<files.length;n++){
+    const f=files[n],sub=files.length>1?`arquivo ${n+1} de ${files.length}`:'';
+    const setStep=async i=>{L.innerHTML=loaderHtml(f.name,i,sub);await esperar(i===0?500:600)};
+    try{
+      if(ehPlan(f)){fila.push({nome:f.name,tipo:'planilha',dados:await analisarPlanilha(f,setStep,tipoForc)})}
+      else fila.push(await analisarPdf(f,setStep,tipoForc,clienteId));
+    }catch(err){fila.push({nome:f.name,erro:err.message||String(err)})}
+    L.innerHTML=loaderHtml(f.name,PASSOS.length,sub);await esperar(450);
+  }
+  L.classList.remove('on');
+  imp={fila,i:0};mostrarRevisao();
+}
+
+/* ---- janela de importação (central de documentos) ---- */
+let imp=null;
+function abrirImport(clienteId){
+  const k=clienteId?cli(clienteId):null;
+  openModal(`<h2>Importar documentos</h2>
+   <p class="sub" style="margin:-6px 0 14px">${k?`Para o cliente <b>${esc(k.nome)}</b>. `:''}Solte <b>vários arquivos de uma vez</b>: orçamentos (PDF), relatórios de visita do representante (PDF) e planilhas (Excel ou CSV). O sistema identifica o tipo, lê os dados, vincula ao cliente certo e atualiza o funil. Você confere tudo antes de gravar.</p>
+   <div class="f" style="margin-bottom:12px"><label>Tipo de documento<select id="itipo"><option value="auto">Identificar automaticamente (recomendado)</option><option value="orcamento">Orçamento (PDF)</option><option value="visita">Relatório de visita (PDF)</option><option value="planilha">Planilha de clientes ou visitas (Excel, CSV)</option></select></label></div>
+   <label class="drop" id="drop"><input type="file" id="pdfin" accept="application/pdf,.pdf,.xlsx,.xls,.csv" multiple hidden>
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0F4C97" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <b>Arraste os arquivos aqui</b><span class="sub">ou clique para escolher · PDF, Excel ou CSV · quantos quiser</span></label>
+   <div class="actions"><button class="btn sec" onclick="closeModal()">Cancelar</button></div>`);
+  const inp=$('#pdfin'),dr=$('#drop');
+  const go=fs=>{const t=$('#itipo').value;closeModal();processarArquivos(fs,clienteId,t==='planilha'?'auto':t)};
+  inp.addEventListener('change',()=>go([...inp.files]));
+  ['dragover','dragenter'].forEach(ev=>dr.addEventListener(ev,x=>{x.preventDefault();dr.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,x=>{x.preventDefault();dr.classList.remove('over')}));
+  dr.addEventListener('drop',x=>go([...x.dataTransfer.files]));
+}
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),4800)};
+
+function mostrarRevisao(){
+  const e=imp.fila[imp.i];
+  if(!e){closeModal();return}
+  if(e.erro||e.tipo==='orcamento'||!e.tipo)return mostrarRevisaoOrc();
+  if(e.tipo==='visita')return mostrarRevisaoVis();
+  if(e.tipo==='planilha')return mostrarRevisaoPlan();
+}
+const proxBtn=()=>imp.i+1<imp.fila.length?`<button class="btn" onclick="imp.i++;mostrarRevisao()">Próximo arquivo</button>`:'';
+const tituloFila=e=>`<small style="font-size:13px;color:var(--cinza);font-family:'DM Sans'">${imp.fila.length>1?`${imp.i+1} de ${imp.fila.length} · `:''}${esc(e.nome)}</small>`;
+
+/* ===== relatório de visita ===== */
+function vfld(k,label,val,tipo='text'){return `<label>${label}<input ${tipo==='date'?'type="date"':''} data-v="${k}" value="${esc(val||'')}" oninput="visEdit(this)"></label>`}
+function mostrarRevisaoVis(){
+  const e=imp.fila[imp.i],d=e.dados,c=d.c,v=d.v;
+  if(!v.etapaManual)v.etapa=etapaSugerida(e).etapa;
+  const opSug=e.cands.map(x=>`<option value="${x.k.id}" ${String(x.k.id)===e.sel?'selected':''}>${esc(x.k.nome)} — ${Math.round(x.score*100)}% (${x.motivo})</option>`).join('');
+  const sugIds=new Set(e.cands.map(x=>x.k.id));
+  const opTodos=clientes.filter(k=>!sugIds.has(k.id)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(k=>`<option value="${k.id}" ${String(k.id)===e.sel?'selected':''}>${esc(k.nome)}</option>`).join('');
+  openModal(`<h2>Conferir relatório de visita ${tituloFila(e)}</h2>
+   <div class="f">
+    <label>Vincular a qual cliente?<select onchange="imp.fila[imp.i].sel=this.value;visSel()">
+      ${e.cands.length?`<optgroup label="Sugestões do sistema">${opSug}</optgroup>`:''}
+      <option value="novo" ${e.sel==='novo'?'selected':''}>➕ Cadastrar como novo cliente</option>
+      <optgroup label="Todos os clientes">${opTodos}</optgroup></select></label>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+     ${fld('razao','Razão social / cliente',c.razao).replace('impEdit','visEdit')}
+     <label>CNPJ<input data-f="cnpj" value="${esc(c.cnpj||c.cnpjTexto||'')}" oninput="visEdit(this)"></label>
+     ${fld('cidade','Cidade',c.cidade).replace('impEdit','visEdit')}
+     <label>Estado (UF)<select data-f="uf" onchange="visEdit(this)"><option value=""></option>${UF_LIST.map(u=>`<option ${c.uf===u?'selected':''}>${u}</option>`).join('')}</select></label>
+     ${vfld('dataVisita','Data da visita',v.dataVisita,'date')}
+     ${vfld('representante','Representante',v.representante)}
+     ${vfld('contato','Contato visitado',v.contato)}
+     ${vfld('cargo','Cargo',v.cargo)}
+     ${vfld('objetivo','Objetivo da visita',v.objetivo)}
+     <label>Resultado da visita<select data-v="resultado" onchange="visEdit(this)">${RESULT_CONTATO.map(x=>`<option ${v.resultado===x?'selected':''}>${x}</option>`).join('')}</select></label>
+     ${vfld('concorrente','Concorrente citado',v.concorrente)}
+     ${vfld('produtos','Produtos de interesse',v.produtos)}
+     ${vfld('potencial','Potencial de compra',v.potencial)}
+     ${vfld('proximo','Próximo passo',v.proximo)}
+     ${vfld('retorno','Data de retorno',v.retorno,'date')}
+    </div>
+    <label>Relato da visita<textarea data-v="relato" rows="6" oninput="visEdit(this)">${esc(v.relato)}</textarea></label>
+    <div class="card" style="background:var(--bege-cl)"><h3 style="margin-bottom:8px">Etapa no funil de vendas</h3>
+     <div id="etprev"></div>
+     <div class="row" style="margin-top:10px;align-items:end"><label>Mover para<select data-v="etapa" onchange="visEdit(this)">${ETAPAS.map(x=>`<option ${v.etapa===x?'selected':''}>${x}</option>`).join('')}</select></label><div class="sub" id="etmot"></div></div></div>
+   </div>
+   <h3 style="margin:18px 0 8px">Conferência automática</h3><div id="chk"></div>
+   <label id="ackw" style="display:none;margin-top:10px;gap:8px;grid-template-columns:auto 1fr;align-items:start"><input type="checkbox" id="ack" onchange="visConf()"><span>Revisei os alertas acima e quero importar mesmo assim.</span></label>
+   <div class="actions"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn" id="btnconf" onclick="confirmarVis()">Confirmar e importar</button></div>`,true);
+  visConf();
+}
+function visEdit(el){
+  const e=imp.fila[imp.i],d=e.dados;
+  if(el.dataset.f)d.c[el.dataset.f]=el.value;
+  else{
+    const k=el.dataset.v;d.v[k]=el.value;
+    if(k==='etapa')d.v.etapaManual=true;
+    if(k==='relato')d.v.relatoAuto=false;
+  }
+  visConf();
+}
+function visSel(){const v=imp.fila[imp.i].dados.v;if(!v.etapaManual){mostrarRevisaoVis()}else visConf()}
+function confVis(e){
+  const d=e.dados,c=d.c,v=d.v,ok=[],av=[],bloq=[];
+  const [t,txt]=checkCliente(e);(t==='ok'?ok:av).push(txt);
+  if(e.sel==='novo'&&!(c.razao||'').trim())bloq.push('Informe a razão social para cadastrar o cliente.');
+  const cj=soDig(c.cnpj);
+  if(cj){cnpjOk(cj)?ok.push('CNPJ válido (dígitos verificadores conferem).'):av.push('O CNPJ informado <b>não é válido</b> (dígitos verificadores não conferem).')}
+  else av.push('CNPJ não encontrado no relatório.');
+  if(!v.dataVisita)bloq.push('Informe a data da visita.');else ok.push(`Data da visita: <b>${fd(v.dataVisita)}</b>.`);
+  if(v.relatoAuto)av.push('Não encontrei um campo “Relato/Observações”; colei o <b>texto completo</b> do PDF no relato. Edite se necessário.');
+  else if(!(v.relato||'').trim())av.push('O relato da visita está vazio.');
+  else ok.push('Relato da visita lido.');
+  if(!v.representante)av.push('Representante não identificado no relatório.');
+  const cid=e.sel==='novo'?null:+e.sel;
+  if(cid&&v.dataVisita&&contatos.some(k=>k.cliente===cid&&k.tipoDoc==='visita'&&k.data===v.dataVisita&&k.arquivo===e.nome))av.push('Este mesmo relatório já foi importado para este cliente (possível importação repetida).');
+  const sg=etapaSugerida(e);
+  e._sug=sg;
+  return {ok,av,bloq};
+}
+function visConf(){
+  const e=imp.fila[imp.i];if(!e||e.tipo!=='visita'||!$('#chk'))return;
+  const r=confVis(e),v=e.dados.v;
+  $('#chk').innerHTML=[...r.bloq.map(t=>`<div class="ck bad"><i>✗</i><span>${t}</span></div>`),...r.av.map(t=>`<div class="ck warn"><i>!</i><span>${t}</span></div>`),...r.ok.map(t=>`<div class="ck ok"><i>✓</i><span>${t}</span></div>`)].join('');
+  const base=e._sug.base;
+  $('#etprev').innerHTML=`<div class="sub" style="margin-bottom:6px">Etapa atual: <b>${esc(base)}</b>${base!==v.etapa?` → nova etapa: <b>${esc(v.etapa)}</b>`:' (sem mudança)'}</div>${stepperF({etapa:v.etapa})}`;
+  $('#etmot').textContent=v.etapaManual?'Etapa escolhida por você.':`Sugestão: ${e._sug.motivo}.`;
+  $('#ackw').style.display=r.av.length?'grid':'none';
+  const pode=!r.bloq.length&&(!r.av.length||$('#ack').checked);
+  $('#btnconf').disabled=!pode;$('#btnconf').style.opacity=pode?1:.45;
+}
+function confirmarVis(){
+  const e=imp.fila[imp.i],d=e.dados,v=d.v,c0=d.c,r=confVis(e);
+  if(r.bloq.length||(r.av.length&&!$('#ack').checked))return;
+  let c;
+  if(e.sel==='novo')c=criarClienteDe(d,'Prospecção','Cadastro via relatório de visita');
+  else{c=cli(+e.sel);completarCliente(c,c0)}
+  if(v.contato&&(!c.comprador||c.comprador==='—'))c.comprador=v.contato;
+  if(v.proximo)contatos.forEach(k=>{if(k.cliente===c.id){k.proximo='';k.proximoData=''}});
+  contatos.push({user:true,id:++kid,cliente:c.id,data:v.dataVisita,canal:'Visita',resultado:v.resultado,obs:v.relato,proximo:v.proximo,proximoData:v.proximo?(v.retorno||''):'',
+    tipoDoc:'visita',representante:v.representante,contato:v.contato,objetivo:v.objetivo,concorrente:v.concorrente,produtos:v.produtos,potencial:v.potencial,arquivo:e.nome});
+  const antes=c.etapa;
+  setEtapa(c,v.etapa,'Relatório de visita de '+fd(v.dataVisita));
+  c.userEdit=true;refresh();
+  toast(`Visita importada para ${c.nome}${antes!==c.etapa?` · funil: ${antes} → ${c.etapa}`:''}.`);
+  if(imp.i+1<imp.fila.length){imp.i++;mostrarRevisao();return}
+  closeModal();
+  if(imp.fila.length===1){if(location.hash==='#cliente-'+c.id){tab='contatos';route()}else{pendingTab='contatos';location.hash='cliente-'+c.id}}
+  else{if(location.hash==='#contatos')route();else location.hash='contatos'}
+}
+
+/* ===== planilhas ===== */
+function mostrarRevisaoPlan(){
+  const e=imp.fila[imp.i],d=e.dados;
+  openModal(`<h2>Conferir planilha ${tituloFila(e)}</h2>
+   <div class="row" style="align-items:end"><label>Tipo de planilha<select onchange="planTipo(this.value)"><option value="clientes" ${d.tipo==='clientes'?'selected':''}>Cadastro de clientes</option><option value="visitas" ${d.tipo==='visitas'?'selected':''}>Visitas / contatos</option></select></label>
+   <label id="paw" style="display:${d.tipo==='visitas'?'flex':'none'};gap:8px;align-items:center;font-weight:500"><input type="checkbox" ${d.aplicarEtapa?'checked':''} onchange="imp.fila[imp.i].dados.aplicarEtapa=this.checked">Atualizar a etapa do funil conforme o relato / coluna “Etapa”</label></div>
+   <p class="sub" style="margin:8px 0">Aba “${esc(d.aba)}” · colunas reconhecidas: ${d.campos.map(esc).join(', ')}.</p>
+   <div id="psum" style="margin:8px 0"></div>
+   <div class="tbl-wrap" style="max-height:44vh;overflow:auto"><table class="rev"><thead><tr><th>#</th><th>Cliente no arquivo</th><th>Vincular a</th><th>Dados</th><th>Alertas</th></tr></thead><tbody id="ptb"></tbody></table></div>
+   <div class="actions"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn" id="btnconf" onclick="confirmarPlan()">Importar linhas</button></div>`,true);
+  planRender();
+}
+function planTipo(t){const e=imp.fila[imp.i],d=e.dados;d.tipo=t;construirLinhas(d);mostrarRevisaoPlan()}
+function planSel(i,v){const d=imp.fila[imp.i].dados;d.rows[i].sel=v;planResumo()}
+function planResumo(){
+  const d=imp.fila[imp.i].dados;
+  const ign=d.rows.filter(r=>r.sel==='ign'||r.bloq.length).length;
+  const ex=d.rows.filter(r=>r.sel!=='ign'&&!r.bloq.length&&!r.sel.startsWith('n:')).length;
+  const nk=new Set(d.rows.filter(r=>r.sel.startsWith('n:')&&!r.bloq.length).map(r=>r.sel)).size;
+  const av=d.rows.filter(r=>(r.av.length||r.bloq.length)).length;
+  $('#psum').innerHTML=`<b>${d.rows.length}</b> linhas lidas · <b>${ex}</b> ${d.tipo==='visitas'?'visitas em clientes existentes':'atualizam clientes existentes'} · <b>${nk}</b> ${nk===1?'cliente novo':'clientes novos'} · <b>${ign}</b> ignoradas · <b>${av}</b> com alerta`;
+  const pode=d.rows.some(r=>r.sel!=='ign'&&!r.bloq.length);
+  $('#btnconf').disabled=!pode;$('#btnconf').style.opacity=pode?1:.45;
+}
+function planRender(){
+  const d=imp.fila[imp.i].dados;
+  $('#ptb').innerHTML=d.rows.slice(0,400).map(r=>{
+    const opts=[['ign','⛔ Ignorar esta linha']];
+    if(!r.bloq.length){opts.push(['n:'+r.key,'➕ Novo cliente']);r.cands.forEach(x=>opts.push([String(x.k.id),`${x.k.nome} — ${Math.round(x.score*100)}%`]))}
+    const resumo=d.tipo==='visitas'
+      ?`${fd(r.data)} · ${esc(r.rep||'—')} · <b>${esc(r.resultado)}</b>${r.relato?`<div class="sub">${esc(r.relato.slice(0,110))}${r.relato.length>110?'…':''}</div>`:''}`
+      :`${esc([r.seg,r.quartos?r.quartos+' UHs':'',r.cidade&&(r.cidade+(r.uf?'/'+r.uf:'')),r.email].filter(Boolean).join(' · '))||'—'}`;
+    return `<tr class="${r.bloq.length?'bad':''}"><td>${r.i+1}</td><td><b>${esc(r.nome||'—')}</b><div class="sub">${esc(r.cnpj||'')}</div></td>
+      <td style="min-width:230px"><select onchange="planSel(${r.i},this.value)" ${r.bloq.length?'disabled':''}>${opts.map(([v,l])=>`<option value="${esc(v)}" ${r.sel===v?'selected':''}>${esc(l)}</option>`).join('')}</select></td>
+      <td>${resumo}</td><td>${[...r.bloq.map(x=>`<div style="color:var(--ruim)">✗ ${esc(x)}</div>`),...r.av.map(x=>`<div style="color:#8A5E0B">! ${esc(x)}</div>`)].join('')||'<span class="sub">—</span>'}</td></tr>`;
+  }).join('')+(d.rows.length>400?`<tr><td colspan="5" class="sub">Mostrando as primeiras 400 linhas; todas as ${d.rows.length} serão importadas.</td></tr>`:'');
+  planResumo();
+}
+function confirmarPlan(){
+  const e=imp.fila[imp.i],d=e.dados;
+  const novos=new Map();let nc=0,vis=0,atu=0,ign=0;
+  const SEGS=['Hotel','Resort','Pousada','Flat / Apart-hotel','Rede hoteleira','Hostel'];
+  const ordem=d.tipo==='visitas'?[...d.rows].sort((a,b)=>(a.data||'').localeCompare(b.data||'')):d.rows;
+  ordem.forEach(r=>{
+    if(r.sel==='ign'||r.bloq.length){ign++;return}
+    let c;
+    if(r.sel.startsWith('n:')){
+      const key=r.sel.slice(2);c=novos.get(key);
+      if(!c){
+        const et=d.tipo==='visitas'?'Contatado':'Prospecção';
+        c={id:Math.max(...clientes.map(x=>x.id))+1,nome:r.nome||r.cnpj,razao:r.nome,cnpj:r.cnpj,email:r.email,telefone:r.telefone,endereco:r.endereco,
+          seg:SEGS.find(s=>sem(s)===sem(r.seg))||'Hotel',cidade:r.cidade||'—',uf:r.uf||'—',quartos:r.quartos,cat:'Sem classificação',perfil:'novo',fator:1,etapa:et,
+          resp:VENDEDORAS.find(v=>sem(v)===sem(r.resp))||VENDEDORAS[0],origem:ORIGENS[0],comprador:r.contato||'—',cargo:'Compras',notas:'',desde:null,user:true,
+          hist:[{data:TODAY,de:'',para:et,motivo:'Cadastro via planilha'}]};
+        clientes.push(c);novos.set(key,c);nc++;
+      }
+    }else{
+      c=cli(+r.sel);
+      if(d.tipo==='clientes'){
+        [['cnpj','cnpj'],['email','email'],['telefone','telefone'],['endereco','endereco']].forEach(([a,b])=>{if(!c[b]&&r[a])c[b]=r[a]});
+        if((!c.cidade||c.cidade==='—')&&r.cidade)c.cidade=r.cidade;
+        if((!c.uf||c.uf==='—')&&r.uf)c.uf=r.uf;
+        if(!c.quartos&&r.quartos)c.quartos=r.quartos;
+        c.userEdit=true;atu++;
+      }
+    }
+    if(d.tipo==='visitas'){
+      if(r.proximo)contatos.forEach(k=>{if(k.cliente===c.id){k.proximo='';k.proximoData=''}});
+      contatos.push({user:true,id:++kid,cliente:c.id,data:r.data,canal:r.canal,resultado:r.resultado,obs:r.relato||'(sem relato)',proximo:r.proximo,proximoData:r.proximo?(r.retorno||''):'',
+        tipoDoc:'visita',representante:r.rep,contato:r.contato,concorrente:r.conc,produtos:r.prod,arquivo:e.nome});
+      if(r.contato&&(!c.comprador||c.comprador==='—'))c.comprador=r.contato;
+      if(d.aplicarEtapa){
+        const alvo=r.etapaCol||sugerirEtapa([r.resTxt,r.relato,r.proximo].join(' '),c.etapa).etapa;
+        setEtapa(c,alvo,'Planilha: visita de '+fd(r.data));
+      }
+      c.userEdit=true;vis++;
+    }
+  });
+  refresh();
+  toast(d.tipo==='visitas'?`${vis} visitas importadas · ${nc} clientes novos.`:`${nc} clientes novos · ${atu} clientes atualizados.`);
+  if(imp.i+1<imp.fila.length){imp.i++;mostrarRevisao();return}
+  closeModal();
+  const alvo=d.tipo==='visitas'?'contatos':'clientes';
+  if(location.hash==='#'+alvo)route();else location.hash=alvo;
+}
+
+function fld(f,label,val,extra=''){return `<label>${label}<input data-f="${f}" value="${esc(val||'')}" oninput="impEdit(this)" ${extra}></label>`}
+function mostrarRevisaoOrc(){
+  const e=imp.fila[imp.i];
+  if(!e){closeModal();return}
+  const prox=imp.i+1<imp.fila.length?`<button class="btn" onclick="imp.i++;mostrarRevisao()">Próximo arquivo</button>`:'';
+  if(e.erro){
+    openModal(`<h2>Não consegui ler este PDF</h2><p><b>${esc(e.nome)}</b></p><div class="note" style="background:#F6E0DC;color:#8A2E20">${esc(e.erro)}</div>
+     <div class="actions"><button class="btn sec" onclick="closeModal()">Fechar</button>${prox}</div>`,true);return;
+  }
+  const d=e.dados,c=d.c;
+  const opSug=e.cands.map(x=>`<option value="${x.k.id}" ${String(x.k.id)===e.sel?'selected':''}>${esc(x.k.nome)} — ${Math.round(x.score*100)}% (${x.motivo})</option>`).join('');
+  const sugIds=new Set(e.cands.map(x=>x.k.id));
+  const opTodos=clientes.filter(k=>!sugIds.has(k.id)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(k=>`<option value="${k.id}" ${String(k.id)===e.sel?'selected':''}>${esc(k.nome)}</option>`).join('');
+  openModal(`<h2>Conferir orçamento importado <small style="font-size:13px;color:var(--cinza);font-family:'DM Sans'">${imp.fila.length>1?`${imp.i+1} de ${imp.fila.length} · `:''}${esc(e.nome)}</small></h2>
+   <div class="f">
+    <label>Vincular a qual cliente?<select id="isel" onchange="imp.fila[imp.i].sel=this.value;atualizarConf()">
+      ${e.cands.length?`<optgroup label="Sugestões do sistema">${opSug}</optgroup>`:''}
+      <option value="novo" ${e.sel==='novo'?'selected':''}>➕ Cadastrar como novo cliente</option>
+      <optgroup label="Todos os clientes">${opTodos}</optgroup></select></label>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+     ${fld('razao','Razão social / cliente',c.razao)}
+     <label>CNPJ<input data-f="cnpj" value="${esc(c.cnpj||c.cnpjTexto||'')}" list="cnpjs" oninput="impEdit(this)"><datalist id="cnpjs">${(c.cnpjs||[]).map(x=>`<option value="${x}">`).join('')}</datalist></label>
+     ${fld('cidade','Cidade',c.cidade)}
+     <label>Estado (UF)<select data-f="uf" onchange="impEdit(this)"><option value=""></option>${UF_LIST.map(u=>`<option ${c.uf===u?'selected':''}>${u}</option>`).join('')}</select></label>
+     ${fld('email','E-mail',c.email)}
+     ${fld('telefone','Telefone',c.telefone)}
+     ${fld('endEntrega','Endereço de entrega',c.endEntrega||c.endereco)}
+     ${fld('numero','Nº do orçamento',c.numero)}
+     <label>Data de emissão<input data-f="data" type="date" value="${c.data||''}" oninput="impEdit(this)"></label>
+     ${fld('validade','Validade',c.validade)}
+     ${fld('pagamento','Condição de pagamento',c.pagamento)}
+     ${fld('prazoEntrega','Prazo de entrega',c.prazoEntrega)}
+     ${fld('frete','Frete',c.frete)}
+     ${fld('vendedor','Vendedor',c.vendedor)}
+    </div>
+    ${c.obs?fld('obs','Observações',c.obs):''}
+   </div>
+   <h3 style="margin:18px 0 8px">Itens do orçamento</h3>
+   <div class="tbl-wrap"><table class="rev"><thead><tr><th>Código</th><th>Produto</th><th>Tamanho</th><th class="num">Qtd.</th><th class="num">Valor unit.</th><th class="num">Valor total</th><th></th></tr></thead><tbody id="rv-itens"></tbody>
+   <tfoot><tr><td colspan="5" style="text-align:right"><b>Soma dos itens</b></td><td class="num"><b id="rv-soma"></b></td><td></td></tr>
+   <tr><td colspan="5" style="text-align:right">Total do orçamento no PDF</td><td class="num"><span id="rv-doc"></span></td><td></td></tr></tfoot></table></div>
+   <button class="btn sec sm" style="margin-top:8px" onclick="impAddItem()">+ Adicionar item</button>
+   <h3 style="margin:18px 0 8px">Conferência automática</h3><div id="chk"></div>
+   <label id="ackw" style="display:none;margin-top:10px;gap:8px;grid-template-columns:auto 1fr;align-items:start"><input type="checkbox" id="ack" onchange="atualizarConf()"><span>Revisei os alertas acima e quero importar mesmo assim.</span></label>
+   <div class="actions"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn" id="btnconf" onclick="confirmarImport()">Confirmar e importar</button></div>`,true);
+  renderItens();atualizarConf();
+}
+function renderItens(){
+  const e=imp.fila[imp.i],d=e.dados;
+  $('#rv-itens').innerHTML=d.itens.map((it,i)=>`<tr data-r="${i}">
+   <td style="width:110px"><input data-i="${i}" data-k="cod" value="${esc(it.cod)}" oninput="impEdit(this)"></td>
+   <td><input data-i="${i}" data-k="prod" value="${esc(it.prod)}" oninput="impEdit(this)"></td>
+   <td style="width:120px"><input data-i="${i}" data-k="tam" value="${esc(it.tam)}" oninput="impEdit(this)"></td>
+   <td style="width:80px"><input class="num" data-i="${i}" data-k="qtd" value="${fmtQ(it.qtd)}" oninput="impEdit(this)"></td>
+   <td style="width:110px"><input class="num" data-i="${i}" data-k="unit" value="${fmtN(it.unit,2,4)}" oninput="impEdit(this)"></td>
+   <td style="width:120px"><input class="num" data-i="${i}" data-k="total" value="${fmtN(it.total)}" oninput="impEdit(this)"></td>
+   <td style="width:30px"><button class="btn sec sm" title="Remover item" onclick="impDelItem(${i})">✕</button></td></tr>`).join('');
+}
+function impAddItem(){const d=imp.fila[imp.i].dados;d.itens.push({cod:'',prod:'',tam:'',qtd:null,unit:null,total:null,calc:''});renderItens();atualizarConf()}
+function impDelItem(i){const d=imp.fila[imp.i].dados;d.itens.splice(i,1);renderItens();atualizarConf()}
+function impEdit(el){
+  const e=imp.fila[imp.i],d=e.dados;
+  if(el.dataset.f){d.c[el.dataset.f]=el.value;if(el.dataset.f==='cnpj'){d.c.cnpjs=d.c.cnpjs||[]}}
+  else if(el.dataset.i!==undefined){
+    const it=d.itens[+el.dataset.i],k=el.dataset.k;
+    if(k==='qtd'||k==='unit'||k==='total'){const v=k==='qtd'?qtyNum(el.value):num(el.value);it[k]=v==null?NaN:v;it.calc=''}
+    else it[k]=el.value;
+  }
+  atualizarConf();
+}
+function atualizarConf(){
+  const e=imp.fila[imp.i];if(!e||e.erro||!$('#chk'))return;
+  const r=conferir(e),d=e.dados;
+  $('#chk').innerHTML=[...r.bloq.map(t=>`<div class="ck bad"><i>✗</i><span>${t}</span></div>`),...r.av.map(t=>`<div class="ck warn"><i>!</i><span>${t}</span></div>`),...(r.inf||[]).map(t=>`<div class="ck info"><i>i</i><span>${t}</span></div>`),...r.ok.map(t=>`<div class="ck ok"><i>✓</i><span>${t}</span></div>`)].join('');
+  document.querySelectorAll('#rv-itens tr').forEach(tr=>tr.classList.toggle('bad',e.divItens&&e.divItens.has(+tr.dataset.r)));
+  $('#rv-soma').textContent=brl2(d.soma);
+  $('#rv-doc').textContent=d.docTotal!=null?brl2(d.docTotal):'não encontrado';
+  const aw=$('#ackw');aw.style.display=r.av.length?'grid':'none';
+  const pode=!r.bloq.length&&(!r.av.length||$('#ack').checked);
+  $('#btnconf').disabled=!pode;$('#btnconf').style.opacity=pode?1:.45;
+}
+function confirmarImport(){
+  const e=imp.fila[imp.i],d=e.dados,c0=d.c,r=conferir(e);
+  if(r.bloq.length||(r.av.length&&!$('#ack').checked))return;
+  let c;
+  if(e.sel==='novo'){
+    c={id:Math.max(...clientes.map(x=>x.id))+1,nome:c0.razao.trim(),razao:c0.razao.trim(),cnpj:c0.cnpj||'',email:c0.email||'',telefone:c0.telefone||'',endereco:c0.endEntrega||c0.endereco||'',
+       seg:'Hotel',cidade:c0.cidade||'—',uf:c0.uf||'—',quartos:0,cat:'Sem classificação',perfil:'novo',fator:1,etapa:'Orçamento enviado',resp:VENDEDORAS[0],origem:ORIGENS[0],comprador:'—',cargo:'Compras',notas:'',desde:null,user:true};
+    c.hist=[{data:TODAY,de:'',para:'Orçamento enviado',motivo:'Cadastro via orçamento'}];clientes.push(c);
+  }else{
+    c=cli(+e.sel);
+    [['razao','razao'],['cnpj','cnpj'],['email','email'],['telefone','telefone']].forEach(([a,b])=>{if(!c[b]&&c0[a])c[b]=c0[a]});
+    if(!c.endereco&&(c0.endEntrega||c0.endereco))c.endereco=c0.endEntrega||c0.endereco;
+    if((!c.cidade||c.cidade==='—')&&c0.cidade)c.cidade=c0.cidade;
+    if((!c.uf||c.uf==='—')&&c0.uf)c.uf=c0.uf;
+    if(c.user!==true&&!c.userEdit){c.userEdit=true}
+  }
+  const itens=d.itens.map(i=>({cod:i.cod,prod:i.prod,tam:i.tam,qtd:i.qtd,unit:i.unit,total:i.total}));
+  const soma=Math.round(sum(itens.map(i=>i.total))*100)/100;
+  const o={id:++oid,cliente:c.id,data:c0.data||TODAY,valor:d.docTotal!=null?d.docTotal:soma,itens,status:'Em aberto',motivo:'',concorrente:'',
+    numero:c0.numero||'',validade:c0.validade||'',pagamento:c0.pagamento||'',prazoEntrega:c0.prazoEntrega||'',frete:c0.frete||'',vendedor:c0.vendedor||'',entrega:c0.endEntrega||c0.endereco||'',obs:c0.obs||'',arquivo:e.nome,importado:true,user:true};
+  orcs.push(o);
+  if(['Prospecção','Contatado','Perdido'].includes(c.etapa))setEtapa(c,'Orçamento enviado','Orçamento importado'+(c0.numero?' nº '+c0.numero:''));
+  c.userEdit=true;
+  refresh();
+  const ultimo=imp.i+1>=imp.fila.length;
+  toast(`Orçamento #${o.id} importado para ${c.nome}.`);
+  if(!ultimo){imp.i++;mostrarRevisao();return}
+  closeModal();
+  if(imp.fila.length===1){if(location.hash==='#cliente-'+c.id){tab='orcamentos';route()}else{pendingTab='orcamentos';location.hash='cliente-'+c.id}}else{if(location.hash==='#orcamentos')route();else location.hash='orcamentos'}
+}
+
+/* ============ pós-render ============ */
+function after(h,m){
+  if(h==='clientes'){
+    const go=()=>{fil.q=$('#fq').value;fil.etapa=$('#fe').value;fil.seg=$('#fs').value;fil.uf=$('#fu').value;fil.tend=$('#ft').value;fil.resp=$('#fr').value;tabelaClientes()};
+    ['fq','fe','fs','fu','ft','fr'].forEach(i=>$('#'+i).addEventListener('input',go));tabelaClientes();
+  }
+  if(h==='dashboards'){$('#dr').addEventListener('change',e=>{dresp=e.target.value;route()});dashCharts()}
+  if(m&&tab==='resumo'){
+    const c=cli(+m[1]),s=ST[c.id];
+    chart('cAnual',{type:'bar',data:{labels:['2023','2024','2025','2026 (nov)'],datasets:[{data:[c.h2023||0,c.h2024||0,s.tot('2025'),s.tot('2026')],backgroundColor:[C.bege,C.bege,C.azulcl,C.azul],borderRadius:6}]},options:baseOpt({scales:{x:{grid:{display:false}},y:{grid:{color:'#EFE8DA'},border:{display:false},ticks:{callback:v=>brlk(v)}}}})});
+    chart('cMes',{type:'line',data:{labels:MESES,datasets:[{label:'2025',data:mensal(s.ps,'2025'),borderColor:C.bege,backgroundColor:C.bege,tension:.3},{label:'2026',data:mensal(s.ps,'2026').map((v,i)=>i<11?v:null),borderColor:C.azul,backgroundColor:C.azul,tension:.3}]},options:baseOpt({plugins:{legend:{display:true,position:'bottom'}},scales:{x:{grid:{display:false}},y:{grid:{color:'#EFE8DA'},border:{display:false},ticks:{callback:v=>brlk(v)}}}})});
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+if(SB_ON){sbCarregar().catch(e=>console.error("Supabase: não foi possível carregar.",e)).finally(()=>{refresh();route()})}else route();
+</script>
+</body>
+</html>
